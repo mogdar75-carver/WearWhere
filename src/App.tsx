@@ -102,6 +102,7 @@ import {
   isTripPast,
   parsePriceString,
   resolveGarmentIdsFromNames,
+  resolveConnectedAccountAutoLogin,
   resolveSubLocationAfterMove,
   sanitizeConnectedGoogleProfile,
   shouldShowPreLoginSplash,
@@ -123,6 +124,27 @@ const STORAGE_EMAIL_ACCOUNTS_KEY = 'wearwhere_email_accounts_v1';
 const STORAGE_VTON_KEY = 'wearwhere_vton_v1';
 const STORAGE_GUEST_MODE_KEY = 'wearwhere_guest_mode_v1';
 const STORAGE_GUEST_TRIAL_USED_KEY = 'wearwhere_guest_trial_used_v1';
+const STORAGE_SIGNED_OUT_KEY = 'wearwhere_signed_out_v1';
+
+function readSignedOutFlag(): boolean {
+  try {
+    return window.localStorage.getItem(STORAGE_SIGNED_OUT_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function writeSignedOutFlag(signedOut: boolean) {
+  try {
+    if (signedOut) {
+      window.localStorage.setItem(STORAGE_SIGNED_OUT_KEY, '1');
+    } else {
+      window.localStorage.removeItem(STORAGE_SIGNED_OUT_KEY);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 function readStoredGoogleCalendarProfile(): ConnectedGoogleCalendarProfile | null {
   try {
@@ -232,6 +254,7 @@ export default function App() {
   const gcalDisconnectedRef = useRef<boolean>(readGcalDisconnectedFlag());
   const [googleSigningIn, setGoogleSigningIn] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [signedOut, setSignedOut] = useState<boolean>(readSignedOutFlag);
   const [firestoreError, setFirestoreError] = useState<Error | null>(null);
   const [syncOfflineNotice, setSyncOfflineNotice] = useState(false);
   const [emailAccounts, setEmailAccounts] = useState<StoredEmailAccount[]>(readStoredEmailAccounts);
@@ -389,6 +412,29 @@ export default function App() {
 
   const verifiedUid =
     firebaseUser && firebaseUser.emailVerified ? firebaseUser.uid : null;
+
+  const savedEmailProfile = useMemo(
+    () =>
+      emailAccounts[0]?.profile ??
+      (userProfile.registered && userProfile.email ? userProfile : null),
+    [emailAccounts, userProfile]
+  );
+
+  const connectedAccountDecision = useMemo(
+    () =>
+      resolveConnectedAccountAutoLogin({
+        hasVerifiedFirebaseUser: Boolean(verifiedUid),
+        signedOut,
+        userProfile,
+        savedEmailProfile,
+      }),
+    [verifiedUid, signedOut, userProfile, savedEmailProfile]
+  );
+
+  const markSignedInSession = useCallback(() => {
+    setSignedOut(false);
+    writeSignedOutFlag(false);
+  }, []);
 
   const guestTrialStatus = useMemo(
     () => getGuestTrialStatus(isGuestMode, userProfile.registered, guestTrialUsed),
@@ -746,6 +792,7 @@ export default function App() {
         email: prev.email.trim() || res.user.email || '',
       }));
 
+      markSignedInSession();
       if (alreadyRegistered) {
         setIsGuestMode(false);
       }
@@ -800,6 +847,7 @@ export default function App() {
       fullName: prev.fullName.trim() || res.user.displayName || '',
       email: prev.email.trim() || res.user.email || '',
     }));
+    markSignedInSession();
     return res.accessToken;
   };
 
@@ -846,7 +894,13 @@ export default function App() {
   };
 
   const handleFirebaseSignOut = async () => {
-    await logout();
+    try {
+      await logout();
+    } catch {
+      // Proceed with local sign-out even if network logout fails
+    }
+    setSignedOut(true);
+    writeSignedOutFlag(true);
     gcalDisconnectedRef.current = false;
     writeGcalDisconnectedFlag(false);
     setFirebaseUser(null);
@@ -991,6 +1045,7 @@ export default function App() {
     setUserProfile(merged);
     setAuthProvider(profile.authProvider);
     setIsGuestMode(false);
+    markSignedInSession();
     if (profile.authProvider === 'email' && password) {
       void createStoredEmailAccount(merged, password).then((account) => {
         setEmailAccounts((prev) => {
@@ -1004,13 +1059,6 @@ export default function App() {
     if (verifiedUid) {
       trackAsyncFirestore(savePrivateProfile(verifiedUid, merged));
     }
-    navigateTo('inicio');
-  };
-
-  const handleQuickEnterEmailProfile = (profile: UserProfile) => {
-    setUserProfile(profile);
-    setAuthProvider(profile.authProvider);
-    setIsGuestMode(false);
     navigateTo('inicio');
   };
 
@@ -1028,6 +1076,7 @@ export default function App() {
       setUserProfile(matched.profile);
       setAuthProvider('email');
       setIsGuestMode(false);
+      markSignedInSession();
       navigateTo('inicio');
       return { ok: true };
     }
@@ -1043,6 +1092,7 @@ export default function App() {
       writeStoredEmailAccounts(next);
       setAuthProvider('email');
       setIsGuestMode(false);
+      markSignedInSession();
       navigateTo('inicio');
       return { ok: true };
     }
@@ -1732,13 +1782,68 @@ export default function App() {
       preLoginDismissed
     );
 
+  const enterDirectlyWithConnectedAccount = useCallback(() => {
+    if (!connectedAccountDecision.shouldAutoEnter) return;
+    if (
+      connectedAccountDecision.reason === 'saved_email_profile' &&
+      connectedAccountDecision.resolvedProfile &&
+      !userProfile.registered
+    ) {
+      setUserProfile(connectedAccountDecision.resolvedProfile);
+      setAuthProvider(connectedAccountDecision.resolvedProfile.authProvider);
+    }
+    setIsGuestMode(false);
+    setScreen('inicio');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [connectedAccountDecision, userProfile.registered]);
+
+  // Whenever user lands on the login page (once pre-login splash is dismissed or bypassed)
+  // and already has a connected account, enter directly without asking confirmation.
+  useEffect(() => {
+    if (showPreLoginSplash) return;
+    if (screen !== 'onboarding') return;
+    if (!connectedAccountDecision.shouldAutoEnter) return;
+    enterDirectlyWithConnectedAccount();
+  }, [
+    showPreLoginSplash,
+    screen,
+    connectedAccountDecision.shouldAutoEnter,
+    enterDirectlyWithConnectedAccount,
+  ]);
+
+  const handleContinueFromPreLogin = () => {
+    setPreLoginDismissed(true);
+    if (connectedAccountDecision.shouldAutoEnter) {
+      enterDirectlyWithConnectedAccount();
+    }
+  };
+
   if (showPreLoginSplash) {
     return (
       <PreLoginSplashScreen
         language={language}
+        hasConnectedAccount={connectedAccountDecision.shouldAutoEnter}
         onChangeLanguage={handleChangeLanguage}
-        onContinue={() => setPreLoginDismissed(true)}
+        onContinue={handleContinueFromPreLogin}
       />
+    );
+  }
+
+  // Prevent flashing login buttons before auth state finishes hydrating or redirecting
+  if (
+    screen === 'onboarding' &&
+    (connectedAccountDecision.shouldAutoEnter || (!authReady && !signedOut))
+  ) {
+    return (
+      <div
+        data-testid="auto-login-redirect"
+        className="min-h-dvh w-full bg-surface flex items-center justify-center text-on-surface"
+      >
+        <span
+          aria-label="Cargando acceso"
+          className="w-8 h-8 rounded-full border-2 border-secondary/30 border-t-secondary animate-spin"
+        />
+      </div>
     );
   }
 
@@ -1795,11 +1900,7 @@ export default function App() {
             language={language}
             onChangeLanguage={handleChangeLanguage}
             zones={homeZones.map((z) => z.name)}
-            savedEmailProfile={
-              emailAccounts[0]?.profile ??
-              (userProfile.registered && userProfile.email ? userProfile : null)
-            }
-            onQuickEnterEmailProfile={handleQuickEnterEmailProfile}
+            savedEmailProfile={savedEmailProfile}
             onDirectEmailLogin={handleDirectEmailLogin}
             onSelectAuth={handleSelectAuthFromOnboarding}
             onEnterGuestMode={handleEnterGuestMode}

@@ -10,7 +10,6 @@ interface OnboardingScreenProps {
   onChangeLanguage: (lang: LanguageCode) => void;
   zones: string[];
   savedEmailProfile?: UserProfile | null;
-  onQuickEnterEmailProfile?: (profile: UserProfile) => void;
   onDirectEmailLogin?: (
     email: string,
     password: string
@@ -27,7 +26,6 @@ export function OnboardingScreen({
   onChangeLanguage,
   zones,
   savedEmailProfile = null,
-  onQuickEnterEmailProfile,
   onDirectEmailLogin,
   onSelectAuth,
   onEnterGuestMode,
@@ -231,35 +229,6 @@ export function OnboardingScreen({
               {t.onboarding.guestPrivacy}
             </p>
           </div>
-
-          {/* Instant One-Tap Entry when a registered email profile exists on device */}
-          {savedEmailProfile && savedEmailProfile.registered && savedEmailProfile.email && onQuickEnterEmailProfile && (
-            <button
-              type="button"
-              data-testid="quick-enter-saved-email"
-              onClick={() => onQuickEnterEmailProfile(savedEmailProfile)}
-              className="w-full p-3 rounded-xl bg-tertiary-fixed/40 text-on-tertiary-fixed-variant outline outline-1 outline-on-tertiary-container/30 flex items-center justify-between gap-2.5 text-left hover:bg-tertiary-fixed/60 active:scale-[0.99] transition-all cursor-pointer"
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <span className="w-9 h-9 rounded-full bg-on-tertiary-container text-on-tertiary flex items-center justify-center shrink-0">
-                  <span className="material-symbols-outlined text-[18px]">login</span>
-                </span>
-                <div className="flex flex-col min-w-0">
-                  <span className="font-label-lg text-label-lg truncate">
-                    {t.onboarding.quickEnterAs(
-                      savedEmailProfile.fullName.trim() || savedEmailProfile.email
-                    )}
-                  </span>
-                  <span className="font-body-sm text-[11px] opacity-80 truncate">
-                    {t.onboarding.quickEnterHint} · {savedEmailProfile.email}
-                  </span>
-                </div>
-              </div>
-              <span className="material-symbols-outlined text-[18px] shrink-0">
-                arrow_forward
-              </span>
-            </button>
-          )}
 
           <div className="flex flex-col gap-space-sm">
             <button

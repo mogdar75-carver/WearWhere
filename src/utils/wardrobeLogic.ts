@@ -2758,9 +2758,65 @@ export function shouldShowPreLoginSplash(search: string, dismissed: boolean): bo
     return false;
   }
   const screenParam = params.get('screen');
-  if (screenParam && screenParam !== 'onboarding') {
+  if (screenParam) {
     return false;
   }
   return true;
 }
+
+export interface ConnectedAccountDecision {
+  shouldAutoEnter: boolean;
+  reason: 'firebase_session' | 'registered_profile' | 'saved_email_profile' | 'none';
+  resolvedProfile: UserProfile | null;
+}
+
+export function resolveConnectedAccountAutoLogin(params: {
+  hasVerifiedFirebaseUser: boolean;
+  signedOut: boolean;
+  userProfile: UserProfile;
+  savedEmailProfile: UserProfile | null;
+}): ConnectedAccountDecision {
+  if (params.signedOut) {
+    return {
+      shouldAutoEnter: false,
+      reason: 'none',
+      resolvedProfile: null,
+    };
+  }
+
+  if (params.hasVerifiedFirebaseUser) {
+    return {
+      shouldAutoEnter: true,
+      reason: 'firebase_session',
+      resolvedProfile: params.userProfile,
+    };
+  }
+
+  if (params.userProfile.registered) {
+    return {
+      shouldAutoEnter: true,
+      reason: 'registered_profile',
+      resolvedProfile: params.userProfile,
+    };
+  }
+
+  if (
+    params.savedEmailProfile &&
+    params.savedEmailProfile.registered &&
+    params.savedEmailProfile.email.trim().length > 0
+  ) {
+    return {
+      shouldAutoEnter: true,
+      reason: 'saved_email_profile',
+      resolvedProfile: params.savedEmailProfile,
+    };
+  }
+
+  return {
+    shouldAutoEnter: false,
+    reason: 'none',
+    resolvedProfile: null,
+  };
+}
+
 

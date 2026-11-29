@@ -4,12 +4,14 @@ import { TRANSLATIONS } from '../utils/i18n';
 
 interface PreLoginSplashScreenProps {
   language: LanguageCode;
+  hasConnectedAccount?: boolean;
   onChangeLanguage: (lang: LanguageCode) => void;
   onContinue: () => void;
 }
 
 export function PreLoginSplashScreen({
   language,
+  hasConnectedAccount = false,
   onChangeLanguage,
   onContinue,
 }: PreLoginSplashScreenProps) {
@@ -281,7 +283,9 @@ export function PreLoginSplashScreen({
           onClick={onContinue}
           className="w-full h-13 min-h-[48px] rounded-xl bg-primary text-on-primary font-label-lg text-[15px] font-semibold flex items-center justify-center gap-2 shadow-[0_6px_18px_rgba(0,0,0,0.12)] hover:opacity-92 active:scale-[0.98] transition-all cursor-pointer"
         >
-          <span>{t.preLogin.continueCta}</span>
+          <span>
+            {hasConnectedAccount ? t.preLogin.enterDirectCta : t.preLogin.continueCta}
+          </span>
           <span aria-hidden="true" className="material-symbols-outlined text-[20px]">
             arrow_forward
           </span>

@@ -341,9 +341,10 @@ export function ProfileScreen({
             </div>
           )}
 
-          {firebaseConnected && onFirebaseSignOut && (
+          {(firebaseConnected || userProfile.registered) && onFirebaseSignOut && (
             <button
               type="button"
+              data-testid="profile-signout-btn"
               onClick={onFirebaseSignOut}
               className="mt-1 px-3 py-1.5 rounded-full bg-surface-container text-on-surface-variant hover:text-error font-label-sm text-label-sm cursor-pointer transition-colors"
             >

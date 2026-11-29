@@ -56,6 +56,7 @@ import {
   partitionGarmentsByAvailability,
   partitionTripsByTime,
   resolveConnectedCalendarLoginHint,
+  resolveConnectedAccountAutoLogin,
   resolveDefaultComparePair,
   resolveFabricPreset,
   resolveGarmentIdsFromNames,
@@ -82,6 +83,7 @@ import {
   INITIAL_GARMENTS,
   INITIAL_HOME_ZONES,
   INITIAL_PACKING_ITEMS,
+  INITIAL_USER_PROFILE,
   STUDIO_DRAWER_ITEMS,
 } from '../data/seedData';
 import {
@@ -2088,10 +2090,68 @@ test('filterGarments, computeSeasonCounts, and formatGarmentSeasonLabel support 
 
 test('shouldShowPreLoginSplash shows on initial load and respects ?autostart=1, deep links, and dismissal', () => {
   assert.equal(shouldShowPreLoginSplash('', false), true);
-  assert.equal(shouldShowPreLoginSplash('?screen=onboarding', false), true);
+  assert.equal(shouldShowPreLoginSplash('?screen=onboarding', false), false);
   assert.equal(shouldShowPreLoginSplash('?autostart=1', false), false);
   assert.equal(shouldShowPreLoginSplash('?screen=armario', false), false);
   assert.equal(shouldShowPreLoginSplash('', true), false);
+});
+
+test('resolveConnectedAccountAutoLogin enters directly when connected/registered and shows login only when unauthenticated or signed out', () => {
+  const unregistered = { ...INITIAL_USER_PROFILE, registered: false, email: '' };
+  const registered = { ...INITIAL_USER_PROFILE, registered: true, email: 'elena@wearwhere.app' };
+
+  // No session & not registered -> show login options
+  assert.equal(
+    resolveConnectedAccountAutoLogin({
+      hasVerifiedFirebaseUser: false,
+      signedOut: false,
+      userProfile: unregistered,
+      savedEmailProfile: null,
+    }).shouldAutoEnter,
+    false
+  );
+
+  // Active Firebase verified user -> auto-enter without confirmation
+  const fbDecision = resolveConnectedAccountAutoLogin({
+    hasVerifiedFirebaseUser: true,
+    signedOut: false,
+    userProfile: unregistered,
+    savedEmailProfile: null,
+  });
+  assert.equal(fbDecision.shouldAutoEnter, true);
+  assert.equal(fbDecision.reason, 'firebase_session');
+
+  // Registered profile on device and not signed out -> auto-enter without confirmation
+  const regDecision = resolveConnectedAccountAutoLogin({
+    hasVerifiedFirebaseUser: false,
+    signedOut: false,
+    userProfile: registered,
+    savedEmailProfile: null,
+  });
+  assert.equal(regDecision.shouldAutoEnter, true);
+  assert.equal(regDecision.reason, 'registered_profile');
+
+  // Saved email account and not signed out -> auto-enter without confirmation
+  const savedDecision = resolveConnectedAccountAutoLogin({
+    hasVerifiedFirebaseUser: false,
+    signedOut: false,
+    userProfile: unregistered,
+    savedEmailProfile: registered,
+  });
+  assert.equal(savedDecision.shouldAutoEnter, true);
+  assert.equal(savedDecision.reason, 'saved_email_profile');
+  assert.equal(savedDecision.resolvedProfile?.email, 'elena@wearwhere.app');
+
+  // Explicitly signed out -> must NOT auto-enter, must show login options
+  assert.equal(
+    resolveConnectedAccountAutoLogin({
+      hasVerifiedFirebaseUser: true,
+      signedOut: true,
+      userProfile: registered,
+      savedEmailProfile: registered,
+    }).shouldAutoEnter,
+    false
+  );
 });
 
 

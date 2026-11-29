@@ -51,6 +51,7 @@ export interface Translations {
   preLogin: {
     subtitle: string;
     continueCta: string;
+    enterDirectCta: string;
     replayCta: string;
   };
   registration: {
@@ -709,6 +710,7 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
     preLogin: {
       subtitle: 'Tu armario inteligente, ensamblado pieza a pieza',
       continueCta: 'Continuar al acceso',
+      enterDirectCta: 'Entrar a mi armario',
       replayCta: 'Repetir montaje',
     },
     registration: {
@@ -1378,6 +1380,7 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
     preLogin: {
       subtitle: 'Your smart wardrobe, assembled piece by piece',
       continueCta: 'Continue to sign in',
+      enterDirectCta: 'Enter my wardrobe',
       replayCta: 'Replay assembly',
     },
     registration: {
@@ -2047,6 +2050,7 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
     preLogin: {
       subtitle: 'Il tuo guardaroba intelligente, montato pezzo per pezzo',
       continueCta: 'Continua al login',
+      enterDirectCta: 'Entra nel tuo armadio',
       replayCta: 'Ripeti animazione',
     },
     registration: {
