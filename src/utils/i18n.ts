@@ -566,6 +566,8 @@ export interface Translations {
     addCustomZone: string;
     save: string;
     offlineCache: string;
+    resetDatabase: string;
+    resetDatabaseDone: string;
     exportInventory: string;
     privacyPolicy: string;
     languageTitle: string;
@@ -622,6 +624,8 @@ export interface Translations {
     replaceBatchPhotoMsg: string;
     updateProfileTitle: string;
     updateProfileMsg: string;
+    resetDatabaseTitle: string;
+    resetDatabaseMsg: string;
   };
   usageReview: {
     usesAutoCalculatedHint: string;
@@ -1236,6 +1240,8 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       addCustomZone: '+ Añadir zona personalizada',
       save: 'Guardar',
       offlineCache: 'Datos Offline y Caché',
+      resetDatabase: 'Vaciar base de datos del armario',
+      resetDatabaseDone: 'Base de datos vaciada. Tu perfil y contraseña se mantienen guardados.',
       exportInventory: 'Exportar Inventario (CSV/JSON)',
       privacyPolicy: 'Política de Privacidad',
       languageTitle: 'Idioma / Language',
@@ -1292,6 +1298,8 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       replaceBatchPhotoMsg: 'Se sustituirá la foto actual y se volverá a escanear con IA.',
       updateProfileTitle: '¿Guardar cambios del perfil?',
       updateProfileMsg: 'Se actualizarán tus datos y preferencias de usuario.',
+      resetDatabaseTitle: '¿Vaciar toda la base de datos?',
+      resetDatabaseMsg: 'Se eliminarán todas tus prendas, espacios, looks, viajes y calendario. Tu perfil y contraseña seguirán guardados.',
     },
     usageReview: {
       usesAutoCalculatedHint: 'Calculado automáticamente según tus looks pasados y viajes confirmados.',
@@ -1906,6 +1914,8 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       addCustomZone: '+ Add custom zone',
       save: 'Save',
       offlineCache: 'Offline Data & Cache',
+      resetDatabase: 'Reset wardrobe database',
+      resetDatabaseDone: 'Database cleared. Your profile and password remain saved.',
       exportInventory: 'Export Inventory (CSV/JSON)',
       privacyPolicy: 'Privacy Policy',
       languageTitle: 'Idioma / Language',
@@ -1962,6 +1972,8 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       replaceBatchPhotoMsg: 'The current photo will be replaced and scanned again with AI.',
       updateProfileTitle: 'Save profile changes?',
       updateProfileMsg: 'Your profile details and preferences will be updated.',
+      resetDatabaseTitle: 'Reset wardrobe database?',
+      resetDatabaseMsg: 'All garments, wardrobe spaces, saved looks, trips, and calendar outfits will be deleted. Your profile and password remain saved.',
     },
     usageReview: {
       usesAutoCalculatedHint: 'Calculated automatically from your confirmed past looks and trips.',
@@ -2576,6 +2588,8 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       addCustomZone: '+ Aggiungi zona personalizzata',
       save: 'Salva',
       offlineCache: 'Dati Offline e Cache',
+      resetDatabase: 'Azzera database guardaroba',
+      resetDatabaseDone: 'Database azzerato. Il tuo profilo e la password restano salvati.',
       exportInventory: 'Esporta Inventario (CSV/JSON)',
       privacyPolicy: 'Informativa sulla Privacy',
       languageTitle: 'Idioma / Language',
@@ -2632,6 +2646,8 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       replaceBatchPhotoMsg: 'La foto attuale verrà sostituita e scansionata nuovamente con IA.',
       updateProfileTitle: 'Salvare le modifiche al profilo?',
       updateProfileMsg: 'I tuoi dati e le preferenze personali verranno aggiornati.',
+      resetDatabaseTitle: 'Azzerare tutto il database?',
+      resetDatabaseMsg: 'Verranno eliminati tutti i capi, spazi dell’armadio, look salvati, viaggi e calendario. Il tuo profilo e la password restano salvati.',
     },
     usageReview: {
       usesAutoCalculatedHint: 'Calcolato automaticamente dai tuoi look passati e viaggi confermati.',

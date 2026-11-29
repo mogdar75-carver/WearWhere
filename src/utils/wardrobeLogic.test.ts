@@ -22,6 +22,7 @@ import {
   computeLocationCounts,
   computeSeasonCounts,
   computeWardrobeAnalyticsBreakdown,
+  createEmptyUserWorkspace,
   createScannedBatchItemFromPhoto,
   createStoredEmailAccount,
   createUploadedVtonPhoto,
@@ -68,10 +69,12 @@ import {
   sanitizeConnectedGoogleProfile,
   sanitizeFirestoreId,
   sanitizeGarmentPayload,
+  sanitizeOptionalFirestoreId,
   sanitizeSavedLookPayload,
   sanitizeTryOnComparisonResponse,
   sanitizeTryOnLookFitResponse,
   sanitizeUserProfilePayload,
+  shouldResetWorkspaceForRegistration,
   shouldShowPreLoginSplash,
   toIsoDateKey,
   validateRegistrationForm,
@@ -2153,6 +2156,76 @@ test('resolveConnectedAccountAutoLogin enters directly when connected/registered
     false
   );
 });
+
+test('createEmptyUserWorkspace, sanitizeOptionalFirestoreId, and shouldResetWorkspaceForRegistration enforce empty DB on new registration', () => {
+  const empty = createEmptyUserWorkspace('it');
+  assert.equal(empty.language, 'it');
+  assert.deepEqual(empty.garments, []);
+  assert.deepEqual(empty.homeZones, []);
+  assert.deepEqual(empty.disposedGarments, []);
+  assert.deepEqual(empty.calendarOutfits, []);
+  assert.deepEqual(empty.trips, []);
+  assert.deepEqual(empty.savedLooks, []);
+  assert.deepEqual(empty.vtonPhotos, []);
+  assert.deepEqual(empty.wornTodayIds, []);
+  assert.equal(empty.challengeAccepted, false);
+  assert.equal(empty.tryOnQuotaUsed, 0);
+  assert.equal(empty.selectedVtonPhotoId, '');
+  assert.equal(empty.activeTripId, '');
+
+  assert.equal(sanitizeOptionalFirestoreId(''), '');
+  assert.equal(sanitizeOptionalFirestoreId('   '), '');
+  assert.equal(sanitizeOptionalFirestoreId('photo_123'), 'photo_123');
+
+  // Brand-new registration resets workspace
+  assert.equal(
+    shouldResetWorkspaceForRegistration({
+      wasRegistered: false,
+      isGuestMode: false,
+      signedOut: false,
+      existingEmail: '',
+      nextEmail: 'mario@example.com',
+    }),
+    true
+  );
+
+  // Guest converting to registered account resets workspace (removes demo items)
+  assert.equal(
+    shouldResetWorkspaceForRegistration({
+      wasRegistered: false,
+      isGuestMode: true,
+      signedOut: false,
+      existingEmail: '',
+      nextEmail: 'mario@example.com',
+    }),
+    true
+  );
+
+  // New user signing up while another account is signed out resets workspace
+  assert.equal(
+    shouldResetWorkspaceForRegistration({
+      wasRegistered: true,
+      isGuestMode: false,
+      signedOut: true,
+      existingEmail: 'elena@wearwhere.app',
+      nextEmail: 'mario@example.com',
+    }),
+    true
+  );
+
+  // Currently active user editing their own profile preserves their workspace
+  assert.equal(
+    shouldResetWorkspaceForRegistration({
+      wasRegistered: true,
+      isGuestMode: false,
+      signedOut: false,
+      existingEmail: 'mario@example.com',
+      nextEmail: 'Mario@Example.com',
+    }),
+    false
+  );
+});
+
 
 
 

@@ -3,6 +3,7 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  getDocs,
   onSnapshot,
   serverTimestamp,
   setDoc,
@@ -10,6 +11,7 @@ import {
   where,
   writeBatch,
   query,
+  type DocumentReference,
   type Unsubscribe,
 } from 'firebase/firestore';
 import type {
@@ -33,6 +35,7 @@ import {
   sanitizeFirestoreId,
   sanitizeGarmentPayload,
   sanitizeHomeZonePayload,
+  sanitizeOptionalFirestoreId,
   sanitizeSavedLookPayload,
   sanitizeTripPlanPayload,
   sanitizeUserProfilePayload,
@@ -98,10 +101,91 @@ function buildUserStateFields(
     wornTodayIds: clampWornTodayIds(state.wornTodayIds),
     challengeAccepted: Boolean(state.challengeAccepted),
     tryOnQuotaUsed: Math.max(0, Math.min(100, Math.round(state.tryOnQuotaUsed || 0))),
-    selectedVtonPhotoId: sanitizeFirestoreId(state.selectedVtonPhotoId || 'vton-1', 'vton'),
-    activeTripId: sanitizeFirestoreId(state.activeTripId || 'trip-paris', 'trip'),
+    selectedVtonPhotoId: sanitizeOptionalFirestoreId(state.selectedVtonPhotoId || ''),
+    activeTripId: sanitizeOptionalFirestoreId(state.activeTripId || ''),
     seededV1: Boolean(state.seededV1),
   };
+}
+
+const WORKSPACE_SUBCOLLECTIONS = [
+  'garments',
+  'disposedGarments',
+  'homeZones',
+  'calendarOutfits',
+  'trips',
+  'savedLooks',
+  'vtonPhotos',
+] as const;
+
+export async function wipeUserDatabaseInFirestore(
+  uid: string,
+  language: LanguageCode = 'es'
+): Promise<void> {
+  const safeUid = sanitizeFirestoreId(uid, 'user');
+  const userDocPath = `users/${safeUid}`;
+  const userRef = doc(db, 'users', safeUid);
+
+  const refsToDelete: DocumentReference[] = [];
+  for (const colName of WORKSPACE_SUBCOLLECTIONS) {
+    const colPath = `${userDocPath}/${colName}`;
+    try {
+      const snap = await getDocs(
+        query(collection(db, 'users', safeUid, colName), where('uid', '==', safeUid))
+      );
+      snap.forEach((docSnap) => {
+        refsToDelete.push(docSnap.ref);
+      });
+    } catch (error) {
+      handleFirestoreError(error, OperationType.LIST, colPath);
+    }
+  }
+
+  const CHUNK_SIZE = 350;
+  for (let i = 0; i < refsToDelete.length; i += CHUNK_SIZE) {
+    const chunk = refsToDelete.slice(i, i + CHUNK_SIZE);
+    const batch = writeBatch(db);
+    for (const ref of chunk) {
+      batch.delete(ref);
+    }
+    try {
+      await batch.commit();
+    } catch (error) {
+      handleFirestoreError(error, OperationType.DELETE, `${userDocPath}/wipe-batch`);
+    }
+  }
+
+  const emptyStatePayload = buildUserStateFields(safeUid, {
+    language,
+    wornTodayIds: [],
+    challengeAccepted: false,
+    tryOnQuotaUsed: 0,
+    selectedVtonPhotoId: '',
+    activeTripId: '',
+    seededV1: true,
+  });
+
+  try {
+    const existingSnap = await getDoc(userRef);
+    if (!existingSnap.exists()) {
+      await setDoc(userRef, {
+        ...emptyStatePayload,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await updateDoc(userRef, {
+        wornTodayIds: emptyStatePayload.wornTodayIds,
+        challengeAccepted: false,
+        tryOnQuotaUsed: 0,
+        selectedVtonPhotoId: '',
+        activeTripId: '',
+        seededV1: true,
+        updatedAt: serverTimestamp(),
+      });
+    }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, userDocPath);
+  }
 }
 
 export async function ensureUserSeededInFirestore(
@@ -123,48 +207,19 @@ export async function ensureUserSeededInFirestore(
     return;
   }
 
-  // Compress any user-uploaded/camera images cleanly before initial migration
   const compressedAvatar = snapshot.userProfile.avatarUrl
     ? await compressImageForFirestore(snapshot.userProfile.avatarUrl, 400, 0.72)
     : '';
 
-  const compressedGarments = await Promise.all(
-    snapshot.garments.map(async (g) => ({
-      ...g,
-      image: g.image ? await compressImageForFirestore(g.image, 560, 0.72) : '',
-    }))
-  );
-
-  const compressedDisposed = await Promise.all(
-    snapshot.disposedGarments.map(async (r) => ({
-      ...r,
-      image: r.image ? await compressImageForFirestore(r.image, 480, 0.7) : '',
-    }))
-  );
-
-  const compressedCalendar = await Promise.all(
-    snapshot.calendarOutfits.map(async (c) => ({
-      ...c,
-      image: c.image ? await compressImageForFirestore(c.image, 480, 0.7) : '',
-    }))
-  );
-
-  const compressedVton = await Promise.all(
-    snapshot.vtonPhotos.map(async (v) => ({
-      ...v,
-      image: v.image ? await compressImageForFirestore(v.image, 560, 0.72) : '',
-    }))
-  );
-
-  // 1. Write parent user state doc + private profile first so hasValidParentUser succeeds for all subcollections
+  // Initialize ONLY empty parent user state doc + private profile (never pre-seed garments or wardrobe spaces)
   const rootBatch = writeBatch(db);
   const statePayload = buildUserStateFields(safeUid, {
     language: snapshot.language,
-    wornTodayIds: snapshot.wornTodayIds,
-    challengeAccepted: snapshot.challengeAccepted,
-    tryOnQuotaUsed: snapshot.tryOnQuotaUsed,
-    selectedVtonPhotoId: snapshot.selectedVtonPhotoId,
-    activeTripId: snapshot.activeTripId,
+    wornTodayIds: [],
+    challengeAccepted: false,
+    tryOnQuotaUsed: 0,
+    selectedVtonPhotoId: '',
+    activeTripId: '',
     seededV1: true,
   });
 
@@ -177,11 +232,11 @@ export async function ensureUserSeededInFirestore(
   } else {
     rootBatch.update(userRef, {
       language: statePayload.language,
-      wornTodayIds: statePayload.wornTodayIds,
-      challengeAccepted: statePayload.challengeAccepted,
-      tryOnQuotaUsed: statePayload.tryOnQuotaUsed,
-      selectedVtonPhotoId: statePayload.selectedVtonPhotoId,
-      activeTripId: statePayload.activeTripId,
+      wornTodayIds: [],
+      challengeAccepted: false,
+      tryOnQuotaUsed: 0,
+      selectedVtonPhotoId: '',
+      activeTripId: '',
       seededV1: true,
       updatedAt: serverTimestamp(),
     });
@@ -212,87 +267,6 @@ export async function ensureUserSeededInFirestore(
     await rootBatch.commit();
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, userDocPath);
-  }
-
-  // 2. Chunk all subcollection seed writes (<= 350 ops per batch)
-  const pendingWrites: Array<{ ref: ReturnType<typeof doc>; data: Record<string, unknown> }> = [];
-
-  for (const g of compressedGarments) {
-    const payload = sanitizeGarmentPayload(g, safeUid);
-    pendingWrites.push({
-      ref: doc(db, 'users', safeUid, 'garments', payload.id),
-      data: { ...payload, createdAt: serverTimestamp(), updatedAt: serverTimestamp() },
-    });
-  }
-
-  for (const r of compressedDisposed) {
-    const payload = sanitizeDisposedPayload(r, safeUid);
-    pendingWrites.push({
-      ref: doc(db, 'users', safeUid, 'disposedGarments', payload.id),
-      data: { ...payload, createdAt: serverTimestamp(), updatedAt: serverTimestamp() },
-    });
-  }
-
-  for (const z of snapshot.homeZones) {
-    const payload = sanitizeHomeZonePayload(z, safeUid);
-    pendingWrites.push({
-      ref: doc(db, 'users', safeUid, 'homeZones', payload.id),
-      data: { ...payload, createdAt: serverTimestamp(), updatedAt: serverTimestamp() },
-    });
-  }
-
-  for (const c of compressedCalendar) {
-    const payload = sanitizeCalendarOutfitPayload(c, safeUid);
-    pendingWrites.push({
-      ref: doc(db, 'users', safeUid, 'calendarOutfits', payload.id),
-      data: { ...payload, createdAt: serverTimestamp(), updatedAt: serverTimestamp() },
-    });
-  }
-
-  for (const t of snapshot.trips) {
-    const payload = sanitizeTripPlanPayload(t, safeUid);
-    pendingWrites.push({
-      ref: doc(db, 'users', safeUid, 'trips', payload.id),
-      data: { ...payload, createdAt: serverTimestamp(), updatedAt: serverTimestamp() },
-    });
-  }
-
-  for (const l of snapshot.savedLooks) {
-    const compressedItems = Array.isArray(l.items)
-      ? await Promise.all(
-          l.items.slice(0, 10).map(async (item) => ({
-            ...item,
-            image: item.image ? await compressImageForFirestore(item.image, 480, 0.7) : '',
-          }))
-        )
-      : [];
-    const payload = sanitizeSavedLookPayload({ ...l, items: compressedItems }, safeUid);
-    pendingWrites.push({
-      ref: doc(db, 'users', safeUid, 'savedLooks', payload.id),
-      data: { ...payload, createdAt: serverTimestamp(), updatedAt: serverTimestamp() },
-    });
-  }
-
-  for (const v of compressedVton) {
-    const payload = sanitizeVtonPhotoPayload(v, safeUid);
-    pendingWrites.push({
-      ref: doc(db, 'users', safeUid, 'vtonPhotos', payload.id),
-      data: { ...payload, createdAt: serverTimestamp(), updatedAt: serverTimestamp() },
-    });
-  }
-
-  const CHUNK_SIZE = 350;
-  for (let i = 0; i < pendingWrites.length; i += CHUNK_SIZE) {
-    const chunk = pendingWrites.slice(i, i + CHUNK_SIZE);
-    const batch = writeBatch(db);
-    for (const item of chunk) {
-      batch.set(item.ref, item.data);
-    }
-    try {
-      await batch.commit();
-    } catch (error) {
-      handleFirestoreError(error, OperationType.WRITE, `${userDocPath}/seed-batch`);
-    }
   }
 }
 
@@ -325,9 +299,9 @@ export function subscribeToUserWorkspace(
           language: d.language === 'en' || d.language === 'it' ? d.language : 'es',
           wornTodayIds: Array.isArray(d.wornTodayIds) ? (d.wornTodayIds as string[]) : [],
           challengeAccepted: Boolean(d.challengeAccepted),
-          tryOnQuotaUsed: typeof d.tryOnQuotaUsed === 'number' ? d.tryOnQuotaUsed : 4,
-          selectedVtonPhotoId: typeof d.selectedVtonPhotoId === 'string' ? d.selectedVtonPhotoId : 'vton-1',
-          activeTripId: typeof d.activeTripId === 'string' ? d.activeTripId : 'trip-paris',
+          tryOnQuotaUsed: typeof d.tryOnQuotaUsed === 'number' ? d.tryOnQuotaUsed : 0,
+          selectedVtonPhotoId: typeof d.selectedVtonPhotoId === 'string' ? d.selectedVtonPhotoId : '',
+          activeTripId: typeof d.activeTripId === 'string' ? d.activeTripId : '',
           seededV1: Boolean(d.seededV1),
         });
       },

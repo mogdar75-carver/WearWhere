@@ -1383,6 +1383,11 @@ export function WardrobeScreen({
                           {zone.name}
                         </option>
                       ))}
+                      {!allSpaceEntries.some((z) => z.name === editLocation) && (
+                        <option value={editLocation || 'Armario Principal'}>
+                          {editLocation || 'Armario Principal'}
+                        </option>
+                      )}
                     </select>
                   </div>
 

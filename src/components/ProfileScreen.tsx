@@ -19,7 +19,8 @@ type PendingProfileConfirm =
   | { kind: 'update-avatar'; avatarUrl: string }
   | { kind: 'remove-avatar' }
   | { kind: 'rename-zone'; zoneId: string; newName: string }
-  | { kind: 'clear-cache' };
+  | { kind: 'clear-cache' }
+  | { kind: 'reset-database' };
 
 interface ProfileScreenProps {
   language: LanguageCode;
@@ -28,6 +29,7 @@ interface ProfileScreenProps {
   firebaseConnected?: boolean;
   onGoogleConnect?: () => void;
   onFirebaseSignOut?: () => void;
+  onResetDatabase?: () => Promise<void> | void;
   onUpdateAvatar: (avatarUrl: string) => void;
   onChangeLanguage: (lang: LanguageCode) => void;
   vtonPhotos: VtonPhoto[];
@@ -62,6 +64,7 @@ export function ProfileScreen({
   firebaseConnected = false,
   onGoogleConnect,
   onFirebaseSignOut,
+  onResetDatabase,
   onUpdateAvatar,
   onChangeLanguage,
   vtonPhotos,
@@ -233,6 +236,10 @@ export function ProfileScreen({
     } else if (pendingConfirm.kind === 'clear-cache') {
       setCacheSizeMb(18);
       triggerFeedback('Caché local optimizada (18 MB)');
+    } else if (pendingConfirm.kind === 'reset-database') {
+      void Promise.resolve(onResetDatabase?.()).then(() => {
+        triggerFeedback(t.profile.resetDatabaseDone);
+      });
     }
     setPendingConfirm(null);
   };
@@ -639,6 +646,27 @@ export function ProfileScreen({
             </span>
           </div>
         </button>
+
+        {onResetDatabase && (
+          <button
+            type="button"
+            data-testid="profile-reset-database-btn"
+            onClick={() => setPendingConfirm({ kind: 'reset-database' })}
+            className="w-full rounded-xl px-3 py-3.5 flex items-center justify-between hover:bg-error-container/35 transition-colors text-left cursor-pointer"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="material-symbols-outlined text-[20px] text-error">
+                delete_sweep
+              </span>
+              <span className="font-body-md text-body-md text-error font-medium truncate">
+                {t.profile.resetDatabase}
+              </span>
+            </div>
+            <span className="material-symbols-outlined text-[18px] text-error shrink-0">
+              chevron_right
+            </span>
+          </button>
+        )}
       </section>
 
       {statusFeedback && (
@@ -920,7 +948,9 @@ export function ProfileScreen({
                 ? t.confirm.renameZoneTitle
                 : pendingConfirm?.kind === 'clear-cache'
                   ? t.confirm.clearCacheTitle
-                  : ''
+                  : pendingConfirm?.kind === 'reset-database'
+                    ? t.confirm.resetDatabaseTitle
+                    : ''
         }
         message={
           pendingConfirm?.kind === 'update-avatar'
@@ -931,10 +961,12 @@ export function ProfileScreen({
                 ? t.confirm.renameZoneMsg(pendingConfirm.newName)
                 : pendingConfirm?.kind === 'clear-cache'
                   ? t.confirm.clearCacheMsg
-                  : ''
+                  : pendingConfirm?.kind === 'reset-database'
+                    ? t.confirm.resetDatabaseMsg
+                    : ''
         }
         confirmLabel={
-          pendingConfirm?.kind === 'remove-avatar'
+          pendingConfirm?.kind === 'remove-avatar' || pendingConfirm?.kind === 'reset-database'
             ? t.confirm.deleteBtn
             : pendingConfirm?.kind === 'update-avatar' || pendingConfirm?.kind === 'rename-zone'
               ? t.confirm.saveBtn
@@ -942,7 +974,9 @@ export function ProfileScreen({
         }
         cancelLabel={t.confirm.cancelBtn}
         variant={
-          pendingConfirm?.kind === 'remove-avatar' || pendingConfirm?.kind === 'clear-cache'
+          pendingConfirm?.kind === 'remove-avatar' ||
+          pendingConfirm?.kind === 'clear-cache' ||
+          pendingConfirm?.kind === 'reset-database'
             ? 'danger'
             : 'primary'
         }

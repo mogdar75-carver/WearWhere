@@ -87,6 +87,15 @@ export function ScannerScreen({
   const replacePhotoInputRef = useRef<HTMLInputElement | null>(null);
 
   const locationOptions = useMemo(() => {
+    if (homeZones.length === 0) {
+      return [
+        {
+          value: 'Armario Principal',
+          label: 'Armario Principal',
+          locationName: 'Armario Principal',
+        },
+      ];
+    }
     return homeZones.map((zone) => ({
       value: zone.name,
       label: zone.roomLabel ? `${zone.name} · ${zone.roomLabel}` : zone.name,

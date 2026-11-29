@@ -851,6 +851,11 @@ export function sanitizeFirestoreId(raw: string, prefix = 'doc'): string {
   return candidate.slice(0, BLUEPRINT_LIMITS.idMax);
 }
 
+export function sanitizeOptionalFirestoreId(raw: string): string {
+  const cleaned = raw.trim().replace(/[^a-zA-Z0-9_-]/g, '-');
+  return cleaned.slice(0, BLUEPRINT_LIMITS.idMax);
+}
+
 function clampString(value: unknown, maxLen: number, fallback = ''): string {
   const raw = typeof value === 'string' ? value.trim() : fallback;
   return raw.slice(0, maxLen);
@@ -2819,4 +2824,51 @@ export function resolveConnectedAccountAutoLogin(params: {
   };
 }
 
+export interface EmptyUserWorkspace {
+  language: LanguageCode;
+  wornTodayIds: string[];
+  challengeAccepted: boolean;
+  tryOnQuotaUsed: number;
+  selectedVtonPhotoId: string;
+  activeTripId: string;
+  garments: Garment[];
+  disposedGarments: DisposedGarmentRecord[];
+  homeZones: HomeZone[];
+  calendarOutfits: CalendarOutfitEntry[];
+  trips: TripPlan[];
+  savedLooks: SavedLook[];
+  vtonPhotos: VtonPhoto[];
+}
 
+export function createEmptyUserWorkspace(language: LanguageCode = 'es'): EmptyUserWorkspace {
+  return {
+    language,
+    wornTodayIds: [],
+    challengeAccepted: false,
+    tryOnQuotaUsed: 0,
+    selectedVtonPhotoId: '',
+    activeTripId: '',
+    garments: [],
+    disposedGarments: [],
+    homeZones: [],
+    calendarOutfits: [],
+    trips: [],
+    savedLooks: [],
+    vtonPhotos: [],
+  };
+}
+
+export function shouldResetWorkspaceForRegistration(params: {
+  wasRegistered: boolean;
+  isGuestMode: boolean;
+  signedOut: boolean;
+  existingEmail: string;
+  nextEmail: string;
+}): boolean {
+  if (!params.wasRegistered || params.isGuestMode || params.signedOut) {
+    return true;
+  }
+  const prevEmail = params.existingEmail.trim().toLowerCase();
+  const nextEmail = params.nextEmail.trim().toLowerCase();
+  return prevEmail.length > 0 && nextEmail.length > 0 && prevEmail !== nextEmail;
+}

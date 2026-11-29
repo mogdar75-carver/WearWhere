@@ -62,6 +62,7 @@ import {
   upsertGarmentsBatch,
   upsertHomeZone,
   upsertTripPlan,
+  wipeUserDatabaseInFirestore,
   type LocalWorkspaceSnapshot,
 } from './services/firestoreSync';
 import type {
@@ -92,6 +93,7 @@ import {
   applyHomeZoneUpdates,
   calculateTripDurationDays,
   computeGarmentUsesMap,
+  createEmptyUserWorkspace,
   createStoredEmailAccount,
   createUploadedVtonPhoto,
   deriveGoogleProfileFromFirebaseUser,
@@ -105,6 +107,7 @@ import {
   resolveConnectedAccountAutoLogin,
   resolveSubLocationAfterMove,
   sanitizeConnectedGoogleProfile,
+  shouldResetWorkspaceForRegistration,
   shouldShowPreLoginSplash,
   toIsoDateKey,
   verifyStoredEmailPassword,
@@ -125,6 +128,89 @@ const STORAGE_VTON_KEY = 'wearwhere_vton_v1';
 const STORAGE_GUEST_MODE_KEY = 'wearwhere_guest_mode_v1';
 const STORAGE_GUEST_TRIAL_USED_KEY = 'wearwhere_guest_trial_used_v1';
 const STORAGE_SIGNED_OUT_KEY = 'wearwhere_signed_out_v1';
+const STORAGE_DB_RESET_KEY = 'wearwhere_db_reset_20261129_v1';
+const STORAGE_FIRESTORE_WIPED_UIDS_KEY = 'wearwhere_firestore_wiped_uids_v1';
+
+const WORKSPACE_STORAGE_KEYS = [
+  STORAGE_GARMENTS_KEY,
+  STORAGE_DISPOSED_KEY,
+  STORAGE_ZONES_KEY,
+  STORAGE_ZONES_MIGRATED_KEY,
+  STORAGE_CALENDAR_KEY,
+  STORAGE_TRIPS_KEY,
+  STORAGE_VTON_KEY,
+  STORAGE_GCAL_PROFILE_KEY,
+  STORAGE_GCAL_DISCONNECTED_KEY,
+  STORAGE_GUEST_MODE_KEY,
+  STORAGE_GUEST_TRIAL_USED_KEY,
+] as const;
+
+function clearLocalWorkspaceStorage() {
+  try {
+    for (const key of WORKSPACE_STORAGE_KEYS) {
+      window.localStorage.removeItem(key);
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+}
+
+function runOneTimeDatabaseWipeIfNeeded() {
+  try {
+    if (window.localStorage.getItem(STORAGE_DB_RESET_KEY) === '1') {
+      return;
+    }
+    clearLocalWorkspaceStorage();
+    const rawProfile = window.localStorage.getItem(STORAGE_PROFILE_KEY);
+    let keepProfile = false;
+    if (rawProfile) {
+      try {
+        const parsed = JSON.parse(rawProfile) as Partial<UserProfile>;
+        if (parsed && parsed.registered === true) {
+          keepProfile = true;
+        }
+      } catch {
+        keepProfile = false;
+      }
+    }
+    if (!keepProfile) {
+      window.localStorage.removeItem(STORAGE_PROFILE_KEY);
+      window.localStorage.removeItem('wearwhere_avatar_v1');
+    }
+    // Preserve STORAGE_EMAIL_ACCOUNTS_KEY so registered credentials/passwords remain valid for future logins
+    window.localStorage.setItem(STORAGE_DB_RESET_KEY, '1');
+  } catch {
+    // Ignore storage access errors in restricted environments
+  }
+}
+
+if (typeof window !== 'undefined') {
+  runOneTimeDatabaseWipeIfNeeded();
+}
+
+function hasFirestoreWipeAck(uid: string): boolean {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_FIRESTORE_WIPED_UIDS_KEY);
+    if (!raw) return false;
+    const list = JSON.parse(raw);
+    return Array.isArray(list) && list.includes(uid);
+  } catch {
+    return false;
+  }
+}
+
+function markFirestoreWipedAck(uid: string) {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_FIRESTORE_WIPED_UIDS_KEY);
+    const list = raw ? (JSON.parse(raw) as unknown) : [];
+    const next = Array.isArray(list)
+      ? Array.from(new Set([...list.filter((item): item is string => typeof item === 'string'), uid]))
+      : [uid];
+    window.localStorage.setItem(STORAGE_FIRESTORE_WIPED_UIDS_KEY, JSON.stringify(next));
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 function readSignedOutFlag(): boolean {
   try {
@@ -258,6 +344,7 @@ export default function App() {
   const [firestoreError, setFirestoreError] = useState<Error | null>(null);
   const [syncOfflineNotice, setSyncOfflineNotice] = useState(false);
   const [emailAccounts, setEmailAccounts] = useState<StoredEmailAccount[]>(readStoredEmailAccounts);
+  const [registrationIsNewAccount, setRegistrationIsNewAccount] = useState(false);
 
   // Auth & User Profile state
   const [authProvider, setAuthProvider] = useState<AuthProvider>('google');
@@ -283,7 +370,7 @@ export default function App() {
   });
   const [gmpQuotaExceeded, setGmpQuotaExceeded] = useState(false);
 
-  // Wardrobe, closets & virtual rooms/spaces (persisted)
+  // Wardrobe, closets & virtual rooms/spaces (default completely empty until user creates/imports them)
   const [garments, setGarments] = useState<Garment[]>(() => {
     try {
       const raw = window.localStorage.getItem(STORAGE_GARMENTS_KEY);
@@ -294,7 +381,7 @@ export default function App() {
     } catch {
       // Ignore storage read errors
     }
-    return INITIAL_GARMENTS;
+    return [];
   });
   const [disposedGarments, setDisposedGarments] = useState<DisposedGarmentRecord[]>(() => {
     try {
@@ -332,25 +419,12 @@ export default function App() {
       const raw = window.localStorage.getItem(STORAGE_ZONES_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          const zones = parsed as HomeZone[];
-          const migrated = window.localStorage.getItem(STORAGE_ZONES_MIGRATED_KEY) === '1';
-          if (!migrated) {
-            window.localStorage.setItem(STORAGE_ZONES_MIGRATED_KEY, '1');
-            const hasLent = zones.some((z) => /prestado|prestato|lent/i.test(z.name));
-            const lentSeed = INITIAL_HOME_ZONES.find((z) => z.id === 'zone-lent');
-            if (!hasLent && lentSeed) {
-              return [...zones, lentSeed];
-            }
-          }
-          return zones;
-        }
+        if (Array.isArray(parsed)) return parsed as HomeZone[];
       }
-      window.localStorage.setItem(STORAGE_ZONES_MIGRATED_KEY, '1');
     } catch {
       // Ignore storage read errors
     }
-    return INITIAL_HOME_ZONES;
+    return [];
   });
 
   // Home & Analytics wear tracking
@@ -370,12 +444,12 @@ export default function App() {
     } catch {
       // Ignore storage read errors
     }
-    return INITIAL_VTON_PHOTOS;
+    return [];
   });
   const [selectedVtonPhotoId, setSelectedVtonPhotoId] = useState<string>(
     () => vtonPhotos[0]?.id ?? ''
   );
-  const [tryOnQuotaUsed, setTryOnQuotaUsed] = useState<number>(2);
+  const [tryOnQuotaUsed, setTryOnQuotaUsed] = useState<number>(0);
 
   // Outfit Calendar state (persisted)
   const [calendarOutfits, setCalendarOutfits] = useState<CalendarOutfitEntry[]>(() => {
@@ -388,7 +462,7 @@ export default function App() {
     } catch {
       // Ignore storage read errors
     }
-    return INITIAL_CALENDAR_OUTFITS;
+    return [];
   });
 
   // Multi-trip Smart Suitcase state (persisted)
@@ -397,14 +471,14 @@ export default function App() {
       const raw = window.localStorage.getItem(STORAGE_TRIPS_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed as TripPlan[];
+        if (Array.isArray(parsed)) return parsed as TripPlan[];
       }
     } catch {
       // Ignore storage read errors
     }
-    return INITIAL_TRIPS;
+    return [];
   });
-  const [activeTripId, setActiveTripId] = useState<string>(() => trips[0]?.id ?? 'trip-paris');
+  const [activeTripId, setActiveTripId] = useState<string>(() => trips[0]?.id ?? '');
 
   // Session snooze & manual reopen state for day-after look & end-of-trip usage confirmation pop-ups
   const [snoozedUsageKeys, setSnoozedUsageKeys] = useState<string[]>([]);
@@ -562,6 +636,28 @@ export default function App() {
     }
   }, [connectedGoogleProfile]);
 
+  const resetWorkspaceToEmpty = useCallback(() => {
+    const empty = createEmptyUserWorkspace(latestSnapshotRef.current.language);
+    setGarments(empty.garments);
+    setDisposedGarments(empty.disposedGarments);
+    setHomeZones(empty.homeZones);
+    setCalendarOutfits(empty.calendarOutfits);
+    setTrips(empty.trips);
+    setSavedLooks(empty.savedLooks);
+    setVtonPhotos(empty.vtonPhotos);
+    setWornTodayIds(empty.wornTodayIds);
+    setChallengeAccepted(empty.challengeAccepted);
+    setTryOnQuotaUsed(empty.tryOnQuotaUsed);
+    setSelectedVtonPhotoId(empty.selectedVtonPhotoId);
+    setActiveTripId(empty.activeTripId);
+    setSnoozedUsageKeys([]);
+    setManualUsageReview(null);
+    setGuestTrialUsed(0);
+    setGoogleCalendars([]);
+    setGoogleEventsByKey({});
+    clearLocalWorkspaceStorage();
+  }, []);
+
   // Seed & attach real-time Firestore listeners once authenticated
   useEffect(() => {
     if (!authReady || !verifiedUid) return;
@@ -585,47 +681,46 @@ export default function App() {
       },
     };
 
-    ensureUserSeededInFirestore(verifiedUid, seededSnapshot)
-      .then(() => {
-        if (cancelled) return;
-        unsubscribeWorkspace = subscribeToUserWorkspace(verifiedUid, {
-          onUserState: (state) => {
-            setLanguage(state.language);
-            setWornTodayIds(state.wornTodayIds);
-            setChallengeAccepted(state.challengeAccepted);
-            setTryOnQuotaUsed(state.tryOnQuotaUsed);
-            if (state.selectedVtonPhotoId) {
-              setSelectedVtonPhotoId(state.selectedVtonPhotoId);
-            }
-            if (state.activeTripId) {
-              setActiveTripId(state.activeTripId);
-            }
-          },
-          onProfile: (profile) => {
-            setUserProfile(profile);
-            setAuthProvider(profile.authProvider);
-          },
-          onGarments: (items) => setGarments(items),
-          onDisposedGarments: (records) => setDisposedGarments(records),
-          onHomeZones: (zones) => {
-            if (zones.length > 0) setHomeZones(zones);
-          },
-          onCalendarOutfits: (entries) => setCalendarOutfits(entries),
-          onTrips: (loadedTrips) => {
-            if (loadedTrips.length > 0) setTrips(loadedTrips);
-          },
-          onSavedLooks: (looks) => setSavedLooks(looks),
-          onVtonPhotos: (photos) => {
-            setVtonPhotos(photos);
-          },
-          onError: (err) => handleFirestoreFailure(err),
-        });
-      })
-      .catch((err) => {
+    const initializeAndSubscribe = async () => {
+      if (!hasFirestoreWipeAck(verifiedUid)) {
+        await wipeUserDatabaseInFirestore(verifiedUid, seededSnapshot.language);
+        markFirestoreWipedAck(verifiedUid);
         if (!cancelled) {
-          handleFirestoreFailure(err);
+          resetWorkspaceToEmpty();
         }
+      }
+      await ensureUserSeededInFirestore(verifiedUid, seededSnapshot);
+      if (cancelled) return;
+
+      unsubscribeWorkspace = subscribeToUserWorkspace(verifiedUid, {
+        onUserState: (state) => {
+          setLanguage(state.language);
+          setWornTodayIds(state.wornTodayIds);
+          setChallengeAccepted(state.challengeAccepted);
+          setTryOnQuotaUsed(state.tryOnQuotaUsed);
+          setSelectedVtonPhotoId(state.selectedVtonPhotoId);
+          setActiveTripId(state.activeTripId);
+        },
+        onProfile: (profile) => {
+          setUserProfile(profile);
+          setAuthProvider(profile.authProvider);
+        },
+        onGarments: (items) => setGarments(items),
+        onDisposedGarments: (records) => setDisposedGarments(records),
+        onHomeZones: (zones) => setHomeZones(zones),
+        onCalendarOutfits: (entries) => setCalendarOutfits(entries),
+        onTrips: (loadedTrips) => setTrips(loadedTrips),
+        onSavedLooks: (looks) => setSavedLooks(looks),
+        onVtonPhotos: (photos) => setVtonPhotos(photos),
+        onError: (err) => handleFirestoreFailure(err),
       });
+    };
+
+    initializeAndSubscribe().catch((err) => {
+      if (!cancelled) {
+        handleFirestoreFailure(err);
+      }
+    });
 
     return () => {
       cancelled = true;
@@ -633,7 +728,7 @@ export default function App() {
         unsubscribeWorkspace();
       }
     };
-  }, [authReady, verifiedUid, firebaseUser?.displayName, firebaseUser?.email]);
+  }, [authReady, verifiedUid, firebaseUser?.displayName, firebaseUser?.email, resetWorkspaceToEmpty]);
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -648,52 +743,58 @@ export default function App() {
   }, [userProfile]);
 
   useEffect(() => {
+    if (isGuestMode) return;
     try {
       window.localStorage.setItem(STORAGE_GARMENTS_KEY, JSON.stringify(garments));
     } catch {
       // Ignore storage quota errors
     }
-  }, [garments]);
+  }, [garments, isGuestMode]);
 
   useEffect(() => {
+    if (isGuestMode) return;
     try {
       window.localStorage.setItem(STORAGE_DISPOSED_KEY, JSON.stringify(disposedGarments));
     } catch {
       // Ignore storage quota errors
     }
-  }, [disposedGarments]);
+  }, [disposedGarments, isGuestMode]);
 
   useEffect(() => {
+    if (isGuestMode) return;
     try {
       window.localStorage.setItem(STORAGE_CALENDAR_KEY, JSON.stringify(calendarOutfits));
     } catch {
       // Ignore storage quota errors
     }
-  }, [calendarOutfits]);
+  }, [calendarOutfits, isGuestMode]);
 
   useEffect(() => {
+    if (isGuestMode) return;
     try {
       window.localStorage.setItem(STORAGE_ZONES_KEY, JSON.stringify(homeZones));
     } catch {
       // Ignore storage quota errors
     }
-  }, [homeZones]);
+  }, [homeZones, isGuestMode]);
 
   useEffect(() => {
+    if (isGuestMode) return;
     try {
       window.localStorage.setItem(STORAGE_TRIPS_KEY, JSON.stringify(trips));
     } catch {
       // Ignore storage quota errors
     }
-  }, [trips]);
+  }, [trips, isGuestMode]);
 
   useEffect(() => {
+    if (isGuestMode) return;
     try {
       window.localStorage.setItem(STORAGE_VTON_KEY, JSON.stringify(vtonPhotos));
     } catch {
       // Ignore storage quota errors
     }
-  }, [vtonPhotos]);
+  }, [vtonPhotos, isGuestMode]);
 
   useEffect(() => {
     try {
@@ -793,7 +894,11 @@ export default function App() {
       }));
 
       markSignedInSession();
+      setRegistrationIsNewAccount(!alreadyRegistered);
       if (alreadyRegistered) {
+        setIsGuestMode(false);
+      } else {
+        resetWorkspaceToEmpty();
         setIsGuestMode(false);
       }
       navigateTo(alreadyRegistered ? 'inicio' : 'registro');
@@ -910,6 +1015,14 @@ export default function App() {
     setGoogleEventsByKey({});
     setPreLoginDismissed(true);
     navigateTo('onboarding');
+  };
+
+  const handleResetDatabase = async () => {
+    resetWorkspaceToEmpty();
+    if (verifiedUid) {
+      await wipeUserDatabaseInFirestore(verifiedUid, language);
+      markFirestoreWipedAck(verifiedUid);
+    }
   };
 
   const handleAddHomeZone = (
@@ -1029,35 +1142,73 @@ export default function App() {
 
   const handleSelectAuthFromOnboarding = (provider: AuthProvider) => {
     setAuthProvider(provider);
+    setRegistrationIsNewAccount(true);
     navigateTo('registro');
   };
 
   const handleEnterGuestMode = () => {
     setIsGuestMode(true);
+    setRegistrationIsNewAccount(true);
+    if (garments.length === 0 && homeZones.length === 0) {
+      setGarments(INITIAL_GARMENTS);
+      setHomeZones(INITIAL_HOME_ZONES);
+      setVtonPhotos(INITIAL_VTON_PHOTOS);
+      setSelectedVtonPhotoId(INITIAL_VTON_PHOTOS[0]?.id ?? '');
+      setCalendarOutfits(INITIAL_CALENDAR_OUTFITS);
+      setTrips(INITIAL_TRIPS);
+      setActiveTripId(INITIAL_TRIPS[0]?.id ?? '');
+    }
     navigateTo('inicio');
   };
 
-  const handleCompleteRegistration = (profile: UserProfile, password?: string) => {
+  const handleCompleteRegistration = async (profile: UserProfile, password?: string) => {
+    const isNewUserRegistration =
+      registrationIsNewAccount ||
+      shouldResetWorkspaceForRegistration({
+        wasRegistered: userProfile.registered,
+        isGuestMode,
+        signedOut,
+        existingEmail: userProfile.email,
+        nextEmail: profile.email,
+      });
+
+    if (isNewUserRegistration) {
+      resetWorkspaceToEmpty();
+    }
+
     const merged: UserProfile = {
       ...profile,
-      avatarUrl: profile.avatarUrl ?? userProfile.avatarUrl ?? '',
+      avatarUrl: isNewUserRegistration
+        ? profile.avatarUrl ?? ''
+        : (profile.avatarUrl ?? userProfile.avatarUrl ?? ''),
     };
     setUserProfile(merged);
     setAuthProvider(profile.authProvider);
     setIsGuestMode(false);
+    setRegistrationIsNewAccount(false);
     markSignedInSession();
+
     if (profile.authProvider === 'email' && password) {
-      void createStoredEmailAccount(merged, password).then((account) => {
-        setEmailAccounts((prev) => {
-          const filtered = prev.filter((a) => a.email !== account.email);
-          const next = [account, ...filtered];
-          writeStoredEmailAccounts(next);
-          return next;
-        });
+      const account = await createStoredEmailAccount(merged, password);
+      setEmailAccounts((prev) => {
+        const filtered = prev.filter((a) => a.email !== account.email);
+        const next = [account, ...filtered];
+        writeStoredEmailAccounts(next);
+        return next;
       });
     }
+
     if (verifiedUid) {
-      trackAsyncFirestore(savePrivateProfile(verifiedUid, merged));
+      if (isNewUserRegistration) {
+        trackAsyncFirestore(
+          wipeUserDatabaseInFirestore(verifiedUid, language).then(() => {
+            markFirestoreWipedAck(verifiedUid);
+            return savePrivateProfile(verifiedUid, merged);
+          })
+        );
+      } else {
+        trackAsyncFirestore(savePrivateProfile(verifiedUid, merged));
+      }
     }
     navigateTo('inicio');
   };
@@ -1899,7 +2050,11 @@ export default function App() {
           <OnboardingScreen
             language={language}
             onChangeLanguage={handleChangeLanguage}
-            zones={homeZones.map((z) => z.name)}
+            zones={
+              homeZones.length > 0
+                ? homeZones.map((z) => z.name)
+                : INITIAL_HOME_ZONES.map((z) => z.name)
+            }
             savedEmailProfile={savedEmailProfile}
             onDirectEmailLogin={handleDirectEmailLogin}
             onSelectAuth={handleSelectAuthFromOnboarding}
@@ -1912,11 +2067,27 @@ export default function App() {
 
         {screen === 'registro' && (
           <RegistrationScreen
+            key={registrationIsNewAccount ? 'new-registration' : 'edit-registration'}
             language={language}
             provider={authProvider}
-            initialProfile={userProfile}
+            initialProfile={
+              registrationIsNewAccount
+                ? authProvider === 'google'
+                  ? {
+                      ...INITIAL_USER_PROFILE,
+                      fullName: userProfile.fullName,
+                      email: userProfile.email,
+                      authProvider: 'google',
+                      registered: false,
+                    }
+                  : INITIAL_USER_PROFILE
+                : userProfile
+            }
             onChangeProvider={setAuthProvider}
-            onBack={() => navigateTo('onboarding')}
+            onBack={() => {
+              setRegistrationIsNewAccount(false);
+              navigateTo('onboarding');
+            }}
             onCompleteRegistration={handleCompleteRegistration}
           />
         )}
@@ -2070,6 +2241,7 @@ export default function App() {
             firebaseConnected={Boolean(verifiedUid)}
             onGoogleConnect={() => void handleConnectGoogleAccount()}
             onFirebaseSignOut={() => void handleFirebaseSignOut()}
+            onResetDatabase={handleResetDatabase}
             onUpdateAvatar={handleUpdateAvatar}
             onChangeLanguage={handleChangeLanguage}
             vtonPhotos={vtonPhotos}
@@ -2080,7 +2252,12 @@ export default function App() {
             onAddHomeZone={handleAddHomeZone}
             onRenameHomeZone={handleRenameHomeZone}
             garments={garmentsWithComputedUses}
-            onNavigate={navigateTo}
+            onNavigate={(target) => {
+              if (target === 'registro') {
+                setRegistrationIsNewAccount(false);
+              }
+              navigateTo(target);
+            }}
           />
         )}
 
