@@ -242,3 +242,326 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* Pre-login Wardrobe Logo Piece-by-Piece Assembly Choreography */
+@keyframes ww-blueprint-fade {
+  0% {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  20% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  78% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0.08;
+    transform: scale(1);
+  }
+}
+
+@keyframes ww-piece-base {
+  0% {
+    opacity: 0;
+    transform: translateY(36px) scale(0.86);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ww-piece-left-wall {
+  0% {
+    opacity: 0;
+    transform: translateX(-46px) translateY(8px);
+    stroke-dashoffset: 160;
+  }
+  30% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+    transform: translateX(2px) translateY(0);
+    stroke-dashoffset: 0;
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) translateY(0);
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ww-piece-right-wall {
+  0% {
+    opacity: 0;
+    transform: translateX(46px) translateY(8px);
+    stroke-dashoffset: 160;
+  }
+  30% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+    transform: translateX(-2px) translateY(0);
+    stroke-dashoffset: 0;
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) translateY(0);
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ww-piece-crossbar {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  75% {
+    opacity: 1;
+    transform: scaleX(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes ww-piece-chevron {
+  0% {
+    opacity: 0;
+    transform: translateY(-24px) scale(0.92);
+  }
+  75% {
+    opacity: 1;
+    transform: translateY(2px) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ww-piece-roof-left {
+  0% {
+    opacity: 0;
+    transform: translate(-18px, -22px) rotate(-14deg);
+  }
+  75% {
+    opacity: 1;
+    transform: translate(1px, 1px) rotate(1deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg);
+  }
+}
+
+@keyframes ww-piece-roof-right {
+  0% {
+    opacity: 0;
+    transform: translate(18px, -22px) rotate(14deg);
+  }
+  75% {
+    opacity: 1;
+    transform: translate(-1px, 1px) rotate(-1deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg);
+  }
+}
+
+@keyframes ww-piece-hook {
+  0% {
+    opacity: 0;
+    transform: translateY(-38px) rotate(-18deg) scale(0.85);
+  }
+  68% {
+    opacity: 1;
+    transform: translateY(3px) rotate(3deg) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+}
+
+@keyframes ww-lock-ring {
+  0% {
+    opacity: 0;
+    transform: scale(0.76);
+  }
+  35% {
+    opacity: 0.45;
+    transform: scale(0.98);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.22);
+  }
+}
+
+@keyframes ww-stage-settle {
+  0%,
+  80% {
+    transform: scale(1);
+  }
+  89% {
+    transform: scale(1.028);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes ww-word-left {
+  0% {
+    opacity: 0;
+    transform: translateX(-18px) translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) translateY(0);
+  }
+}
+
+@keyframes ww-word-right {
+  0% {
+    opacity: 0;
+    transform: translateX(18px) translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) translateY(0);
+  }
+}
+
+@keyframes ww-fade-up {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ww-anim-blueprint {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ww-blueprint-fade 1.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ww-anim-base {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: ww-piece-base 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+
+.ww-anim-left-wall {
+  stroke-dasharray: 160;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ww-piece-left-wall 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both;
+}
+
+.ww-anim-right-wall {
+  stroke-dasharray: 160;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ww-piece-right-wall 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.44s both;
+}
+
+.ww-anim-crossbar {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ww-piece-crossbar 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.64s both;
+}
+
+.ww-anim-chevron {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ww-piece-chevron 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.82s both;
+}
+
+.ww-anim-roof-left {
+  transform-box: fill-box;
+  transform-origin: left bottom;
+  animation: ww-piece-roof-left 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.98s both;
+}
+
+.ww-anim-roof-right {
+  transform-box: fill-box;
+  transform-origin: right bottom;
+  animation: ww-piece-roof-right 0.48s cubic-bezier(0.22, 1, 0.36, 1) 1.04s both;
+}
+
+.ww-anim-hook {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: ww-piece-hook 0.52s cubic-bezier(0.22, 1, 0.36, 1) 1.2s both;
+}
+
+.ww-anim-lock-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ww-lock-ring 0.65s ease-out 1.42s both;
+}
+
+.ww-anim-stage-settle {
+  transform-origin: center;
+  animation: ww-stage-settle 1.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ww-anim-word-left {
+  animation: ww-word-left 0.48s cubic-bezier(0.22, 1, 0.36, 1) 1.38s both;
+}
+
+.ww-anim-word-right {
+  animation: ww-word-right 0.48s cubic-bezier(0.22, 1, 0.36, 1) 1.48s both;
+}
+
+.ww-anim-subtitle {
+  animation: ww-fade-up 0.48s cubic-bezier(0.22, 1, 0.36, 1) 1.62s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ww-anim-blueprint,
+  .ww-anim-base,
+  .ww-anim-left-wall,
+  .ww-anim-right-wall,
+  .ww-anim-crossbar,
+  .ww-anim-chevron,
+  .ww-anim-roof-left,
+  .ww-anim-roof-right,
+  .ww-anim-hook,
+  .ww-anim-lock-ring,
+  .ww-anim-stage-settle,
+  .ww-anim-word-left,
+  .ww-anim-word-right,
+  .ww-anim-subtitle {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .ww-anim-blueprint {
+    opacity: 0.16 !important;
+  }
+
+  .ww-anim-lock-ring {
+    opacity: 0 !important;
+  }
+}
+

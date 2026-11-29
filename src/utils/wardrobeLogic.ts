@@ -2750,3 +2750,17 @@ export function buildDailyOutfitProposals({
     },
   };
 }
+
+export function shouldShowPreLoginSplash(search: string, dismissed: boolean): boolean {
+  if (dismissed) return false;
+  const params = new URLSearchParams(search);
+  if (params.get('autostart') === '1') {
+    return false;
+  }
+  const screenParam = params.get('screen');
+  if (screenParam && screenParam !== 'onboarding') {
+    return false;
+  }
+  return true;
+}
+

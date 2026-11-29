@@ -71,6 +71,7 @@ import {
   sanitizeTryOnComparisonResponse,
   sanitizeTryOnLookFitResponse,
   sanitizeUserProfilePayload,
+  shouldShowPreLoginSplash,
   toIsoDateKey,
   validateRegistrationForm,
   verifyStoredEmailPassword,
@@ -2084,6 +2085,15 @@ test('filterGarments, computeSeasonCounts, and formatGarmentSeasonLabel support 
   assert.equal(formatGarmentSeasonLabel('Todo el año', 'it'), 'Tutto l’anno');
   assert.equal(formatGarmentSeasonLabel('Primavera/Verano', 'en'), 'Spring/Summer');
 });
+
+test('shouldShowPreLoginSplash shows on initial load and respects ?autostart=1, deep links, and dismissal', () => {
+  assert.equal(shouldShowPreLoginSplash('', false), true);
+  assert.equal(shouldShowPreLoginSplash('?screen=onboarding', false), true);
+  assert.equal(shouldShowPreLoginSplash('?autostart=1', false), false);
+  assert.equal(shouldShowPreLoginSplash('?screen=armario', false), false);
+  assert.equal(shouldShowPreLoginSplash('', true), false);
+});
+
 
 
 

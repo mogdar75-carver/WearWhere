@@ -48,6 +48,11 @@ export interface Translations {
     guestTrialDesc: string;
     guestTrialCta: string;
   };
+  preLogin: {
+    subtitle: string;
+    continueCta: string;
+    replayCta: string;
+  };
   registration: {
     stepLabel: string;
     titleOAuth: string;
@@ -700,6 +705,11 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       guestTrialTitle: '¿Prefieres probar antes de registrarte?',
       guestTrialDesc: 'Prueba WearWhere ahora con hasta 3 prendas en modo invitado sin perder nada al crear tu cuenta.',
       guestTrialCta: 'Probar ahora (hasta 3 prendas)',
+    },
+    preLogin: {
+      subtitle: 'Tu armario inteligente, ensamblado pieza a pieza',
+      continueCta: 'Continuar al acceso',
+      replayCta: 'Repetir montaje',
     },
     registration: {
       stepLabel: 'Paso 2 de 2: Completa tu perfil WearWhere',
@@ -1365,6 +1375,11 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       guestTrialDesc: 'Try WearWhere right away with up to 3 garments in guest mode — keep everything when you register.',
       guestTrialCta: 'Try now (up to 3 items)',
     },
+    preLogin: {
+      subtitle: 'Your smart wardrobe, assembled piece by piece',
+      continueCta: 'Continue to sign in',
+      replayCta: 'Replay assembly',
+    },
     registration: {
       stepLabel: 'Step 2 of 2: Complete your WearWhere profile',
       titleOAuth: 'Complete your details',
@@ -2028,6 +2043,11 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       guestTrialTitle: 'Vuoi provarla subito senza registrarti?',
       guestTrialDesc: 'Prova WearWhere subito con fino a 3 capi in modalità ospite senza perdere nulla alla registrazione.',
       guestTrialCta: 'Prova subito (3 capi gratis)',
+    },
+    preLogin: {
+      subtitle: 'Il tuo guardaroba intelligente, montato pezzo per pezzo',
+      continueCta: 'Continua al login',
+      replayCta: 'Ripeti animazione',
     },
     registration: {
       stepLabel: 'Passo 2 di 2: Completa il tuo profilo WearWhere',

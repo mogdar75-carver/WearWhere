@@ -6,6 +6,7 @@ import { AppShell } from './components/AppShell';
 import { CalendarScreen } from './components/CalendarScreen';
 import { HomeScreen } from './components/HomeScreen';
 import { OnboardingScreen } from './components/OnboardingScreen';
+import { PreLoginSplashScreen } from './components/PreLoginSplashScreen';
 import { ProfileScreen } from './components/ProfileScreen';
 import { RegistrationScreen } from './components/RegistrationScreen';
 import { ScannerScreen } from './components/ScannerScreen';
@@ -103,6 +104,7 @@ import {
   resolveGarmentIdsFromNames,
   resolveSubLocationAfterMove,
   sanitizeConnectedGoogleProfile,
+  shouldShowPreLoginSplash,
   toIsoDateKey,
   verifyStoredEmailPassword,
   type StoredEmailAccount,
@@ -200,6 +202,7 @@ function getInitialScreen(): ScreenId {
 
 export default function App() {
   const [screen, setScreen] = useState<ScreenId>(getInitialScreen);
+  const [preLoginDismissed, setPreLoginDismissed] = useState(false);
   const [history, setHistory] = useState<ScreenId[]>(['inicio']);
   const [language, setLanguage] = useState<LanguageCode>('es');
 
@@ -851,6 +854,7 @@ export default function App() {
     setConnectedGoogleProfile(null);
     setGoogleCalendars([]);
     setGoogleEventsByKey({});
+    setPreLoginDismissed(true);
     navigateTo('onboarding');
   };
 
@@ -1720,6 +1724,23 @@ export default function App() {
   };
 
   const extraUsedCount = 0;
+
+  const showPreLoginSplash =
+    screen === 'onboarding' &&
+    shouldShowPreLoginSplash(
+      typeof window !== 'undefined' ? window.location.search : '',
+      preLoginDismissed
+    );
+
+  if (showPreLoginSplash) {
+    return (
+      <PreLoginSplashScreen
+        language={language}
+        onChangeLanguage={handleChangeLanguage}
+        onContinue={() => setPreLoginDismissed(true)}
+      />
+    );
+  }
 
   return (
     <>
