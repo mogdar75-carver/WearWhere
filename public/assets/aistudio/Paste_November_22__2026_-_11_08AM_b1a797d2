@@ -1,0 +1,1656 @@
+<!-- 1. Onboarding y Login sin Fricción -->
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"><meta content="mobile_blank" name="shell-type"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-tertiary-fixed":"#002113","surface-container-low":"#f4f3f0","on-error-container":"#93000a","background":"#faf9f6","primary-fixed":"#e5e2e1","surface-variant":"#e3e2df","surface-tint":"#5f5e5e","outline":"#747878","inverse-on-surface":"#f2f1ee","primary-fixed-dim":"#c8c6c5","on-background":"#1a1c1a","on-primary-container":"#858383","secondary":"#4b41e1","on-primary-fixed-variant":"#474646","error-container":"#ffdad6","tertiary":"#000000","on-secondary-fixed-variant":"#3323cc","surface-container-lowest":"#ffffff","on-tertiary-container":"#009668","surface-dim":"#dbdad7","on-tertiary-fixed-variant":"#005236","on-primary-fixed":"#1c1b1b","on-error":"#ffffff","primary":"#000000","surface-container-high":"#e9e8e5","on-tertiary":"#ffffff","on-secondary":"#ffffff","surface":"#faf9f6","surface-container-highest":"#e3e2df","tertiary-fixed-dim":"#4edea3","surface-container":"#efeeeb","surface-bright":"#faf9f6","on-secondary-container":"#fffbff","inverse-surface":"#2f312f","secondary-fixed":"#e2dfff","secondary-fixed-dim":"#c3c0ff","inverse-primary":"#c8c6c5","outline-variant":"#c4c7c7","tertiary-fixed":"#6ffbbe","tertiary-container":"#002113","primary-container":"#1c1b1b","on-primary":"#ffffff","on-surface":"#1a1c1a","error":"#ba1a1a","on-surface-variant":"#444748","on-secondary-fixed":"#0f0069","secondary-container":"#645efb"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-sm":"0.5rem","space-lg":"1.5rem","space-xl":"2rem","space-md":"1rem","space-xs":"0.25rem","margin":"1.25rem","gutter":"0.75rem"},"fontFamily":{"body-lg":["Inter"],"label-lg":["Inter"],"title-md":["Inter"],"headline-sm":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"],"label-sm":["Inter"],"headline-md":["Plus Jakarta Sans"],"body-sm":["Inter"],"body-md":["Inter"],"label-md":["Inter"]},"fontSize":{"body-lg":["16px",{"lineHeight":"24px","letterSpacing":"0em","fontWeight":"400"}],"label-lg":["14px",{"lineHeight":"20px","letterSpacing":"0.01em","fontWeight":"600"}],"title-md":["16px",{"lineHeight":"22px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-sm":["18px",{"lineHeight":"24px","letterSpacing":"-0.015em","fontWeight":"600"}],"headline-lg":["28px",{"lineHeight":"34px","letterSpacing":"-0.025em","fontWeight":"700"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"600"}],"headline-md":["22px",{"lineHeight":"28px","letterSpacing":"-0.02em","fontWeight":"700"}],"body-sm":["12px",{"lineHeight":"16px","letterSpacing":"0.01em","fontWeight":"400"}],"body-md":["14px",{"lineHeight":"20px","letterSpacing":"0em","fontWeight":"400"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}]}}}}</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface pt-safe pb-safe flex flex-col min-h-screen"><main class="flex flex-col relative w-full px-margin bg-surface flex-1"><div class="flex flex-col w-full gap-space-lg pb-space-lg">
+<!-- Top Header & Progress -->
+<header class="flex flex-col gap-space-sm pt-space-sm"><div class="flex items-center justify-end pb-1">
+  <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-lowest shadow-sm outline outline-1 outline-outline-variant/40">
+    <span class="material-symbols-outlined text-[14px] text-on-surface-variant">language</span>
+    <div class="flex items-center gap-1 font-label-sm text-[11px] uppercase tracking-wider">
+      <button type="button" class="font-semibold text-on-surface transition-colors cursor-pointer">ES</button>
+      <span class="text-outline-variant text-[10px]">·</span>
+      <button type="button" class="text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer">EN</button>
+      <span class="text-outline-variant text-[10px]">·</span>
+      <button type="button" class="text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer">IT</button>
+    </div>
+  </div>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Paso 1 de 2: Sube 3 prendas para empezar</span>
+<span class="font-label-sm text-label-sm text-secondary">2 / 3</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full w-2/3 bg-primary rounded-full transition-all duration-500"></div>
+</div>
+<h1 class="font-headline-md text-headline-md text-on-surface mt-space-xs">
+      Tu armario digital comienza aquí. Sin registros largos.
+    </h1>
+</header>
+<!-- 3-Card Horizontal Garment Intake Grid -->
+<section aria-label="Prendas iniciales" class="grid grid-cols-3 gap-gutter w-full">
+<!-- Card 1: Beige Trench Coat -->
+<div class="relative flex flex-col bg-surface-container-lowest rounded-2xl p-space-sm shadow-sm aspect-[3/4] justify-between overflow-hidden">
+<div class="flex justify-end">
+<span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-tertiary-fixed/40 text-on-tertiary-container">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &quot;FILL&quot; 1;">check</span>
+</span>
+</div>
+<div class="flex-1 flex items-center justify-center p-space-xs min-h-0">
+<img alt="Gabardina beige" class="w-full h-full object-contain" data-alt="Minimalist editorial studio cutout of a classic beige tailored trench coat on a pure white seamless background, crisp softbox lighting, high-fashion lookbook aesthetic, no shadows, clean silhouette" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBj2H0qvJTghqAfairHhh6NayAt-kFX1ze5S7X1jvARiWzvc9XVvhkG5GyvDj75R71Upq_wVsl-1cy4UUwBFXTzCQ1X2OgUEkG9JrwSlahV2VSNQwtn7GNjmjaPVXgxUp0DOPgvlskttg3SPQuB3yN85RDRxXKJMT8cs7Mh9Bfi6Zj0-zEmWFtmNYTNIyhWZNfLhlaXVrHp_SBGScn0e86ERDobm05QBiwKNIoO0C1e">
+</div>
+<span class="font-label-sm text-label-sm text-on-surface truncate text-center">Gabardina</span>
+</div>
+<!-- Card 2: White Leather Sneakers -->
+<div class="relative flex flex-col bg-surface-container-lowest rounded-2xl p-space-sm shadow-sm aspect-[3/4] justify-between overflow-hidden">
+<div class="flex justify-end">
+<span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-tertiary-fixed/40 text-on-tertiary-container">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &quot;FILL&quot; 1;">check</span>
+</span>
+</div>
+<div class="flex-1 flex items-center justify-center p-space-xs min-h-0">
+<img alt="Zapatillas blancas" class="w-full h-full object-contain" data-alt="Minimalist editorial studio cutout of clean white leather low-top sneakers on a pure white seamless background, soft diffused studio lighting, luxury fashion lookbook style, crisp details" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAnPb_RWgC73Os_bHrTCX8c3iL-bYgNcKu6SrjtlnGUeWPwi_gzBxHWGtLHX3y7A8vUOkEXzVHNPno2O1XWo2dGlvKPJyg13Itbh5mGaZJOBkJleilfupZyi4n1VWMy4gH54LMKHQ_TksM14IESB9w0TpIBiRLo3-cEENxaOBfKNLQ7cKsnf2N9XvbDckeQZr_Dfed5cGt6mOAMvBM_hf5o64pn_LuePVwZtCqo9kdt">
+</div>
+<span class="font-label-sm text-label-sm text-on-surface truncate text-center">Zapatillas</span>
+</div>
+<!-- Card 3: Empty Scan Slot -->
+<button class="flex flex-col items-center justify-center gap-space-xs bg-surface-container-low rounded-2xl p-space-sm aspect-[3/4] outline-dashed outline-1 outline-outline-variant text-on-surface-variant active:scale-95 transition-transform" id="scan-slot-btn" type="button">
+<div class="w-9 h-9 rounded-full bg-surface-container-lowest shadow-sm flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[20px]">photo_camera</span>
+</div>
+<span class="font-label-sm text-label-sm text-center leading-tight">+ Toca para escanear prenda</span>
+</button>
+</section>
+<!-- Physical Home Location Selector -->
+<section aria-label="Ubicación física" class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface">Ubicación física</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Sincronizado</span>
+</div>
+<div class="flex items-center gap-space-sm overflow-x-auto pb-space-xs" id="location-pills">
+<button class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-tertiary-fixed/30 text-on-tertiary-container outline outline-1 outline-on-tertiary-container font-label-md text-label-md transition-all" data-location-pill="" type="button">
+<span class="w-2 h-2 rounded-full bg-on-tertiary-container"></span>
+        Armario Principal
+      </button>
+<button class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-surface-container-lowest text-on-surface-variant shadow-sm font-label-md text-label-md transition-all" data-location-pill="" type="button">
+        Caja Temporada
+      </button>
+<button class="shrink-0 inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-secondary-fixed/30 text-secondary outline-dashed outline-1 outline-secondary font-label-md text-label-md active:scale-95 transition-transform" id="add-zone-btn" type="button">
+        + Añadir zona personalizada
+      </button>
+</div>
+</section>
+<!-- Bottom Cloud Sync & Zero-Barrier Auth Card -->
+<section aria-label="Sincronización en la nube" class="mt-space-xs">
+<div class="flex flex-col gap-space-md bg-surface-container-lowest rounded-2xl p-space-md shadow-md">
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[20px]" style="font-variation-settings: &quot;FILL&quot; 1;">cloud_done</span>
+<h2 class="font-title-md text-title-md text-on-surface">
+            Guarda tu armario en la nube y accede desde cualquier dispositivo
+          </h2>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-on-tertiary-container">lock</span>
+          Modo invitado activo. Tus fotos se procesan localmente en tu dispositivo.
+        </p>
+</div>
+<div class="flex flex-col gap-space-sm">
+<button class="w-full h-12 rounded-xl bg-primary text-on-primary font-label-lg text-label-lg flex items-center justify-center gap-space-sm active:scale-[0.98] transition-transform" type="button">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &quot;FILL&quot; 1;">nutrition</span>
+          Continuar con Apple
+        </button>
+<button class="w-full h-12 rounded-xl bg-surface-container-lowest text-on-surface outline outline-1 outline-outline-variant font-label-lg text-label-lg flex items-center justify-center gap-space-sm active:scale-[0.98] transition-transform" type="button">
+<span class="material-symbols-outlined text-[20px]">language</span>
+          Continuar con Google
+        </button>
+</div>
+</div>
+</section>
+</div>
+<script>
+  (function () {
+    const pills = document.querySelectorAll('[data-location-pill]');
+    pills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        pills.forEach((p) => {
+          p.classList.remove('bg-tertiary-fixed/30', 'text-on-tertiary-container', 'outline', 'outline-1', 'outline-on-tertiary-container');
+          p.classList.add('bg-surface-container-lowest', 'text-on-surface-variant', 'shadow-sm');
+          const dot = p.querySelector('span.rounded-full');
+          if (dot) dot.remove();
+        });
+        pill.classList.remove('bg-surface-container-lowest', 'text-on-surface-variant', 'shadow-sm');
+        pill.classList.add('bg-tertiary-fixed/30', 'text-on-tertiary-container', 'outline', 'outline-1', 'outline-on-tertiary-container');
+        const dot = document.createElement('span');
+        dot.className = 'w-2 h-2 rounded-full bg-on-tertiary-container';
+        pill.prepend(dot);
+      });
+    });
+
+    const scanBtn = document.getElementById('scan-slot-btn');
+    if (scanBtn) {
+      scanBtn.addEventListener('click', () => {
+        scanBtn.classList.add('bg-secondary-fixed/20');
+        setTimeout(() => scanBtn.classList.remove('bg-secondary-fixed/20'), 250);
+      });
+    }
+  })();
+</script></main>
+
+</body></html>
+
+<!-- 2. Home Dashboard (¿Qué me pongo hoy?) -->
+<!DOCTYPE html>
+
+<html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-tertiary-fixed":"#002113","surface-container-low":"#f4f3f0","on-error-container":"#93000a","background":"#faf9f6","primary-fixed":"#e5e2e1","surface-variant":"#e3e2df","surface-tint":"#5f5e5e","outline":"#747878","inverse-on-surface":"#f2f1ee","primary-fixed-dim":"#c8c6c5","on-background":"#1a1c1a","on-primary-container":"#858383","secondary":"#4b41e1","on-primary-fixed-variant":"#474646","error-container":"#ffdad6","tertiary":"#000000","on-secondary-fixed-variant":"#3323cc","surface-container-lowest":"#ffffff","on-tertiary-container":"#009668","surface-dim":"#dbdad7","on-tertiary-fixed-variant":"#005236","on-primary-fixed":"#1c1b1b","on-error":"#ffffff","primary":"#000000","surface-container-high":"#e9e8e5","on-tertiary":"#ffffff","on-secondary":"#ffffff","surface":"#faf9f6","surface-container-highest":"#e3e2df","tertiary-fixed-dim":"#4edea3","surface-container":"#efeeeb","surface-bright":"#faf9f6","on-secondary-container":"#fffbff","inverse-surface":"#2f312f","secondary-fixed":"#e2dfff","secondary-fixed-dim":"#c3c0ff","inverse-primary":"#c8c6c5","outline-variant":"#c4c7c7","tertiary-fixed":"#6ffbbe","tertiary-container":"#002113","primary-container":"#1c1b1b","on-primary":"#ffffff","on-surface":"#1a1c1a","error":"#ba1a1a","on-surface-variant":"#444748","on-secondary-fixed":"#0f0069","secondary-container":"#645efb"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-sm":"0.5rem","space-lg":"1.5rem","space-xl":"2rem","space-md":"1rem","space-xs":"0.25rem","margin":"1.25rem","gutter":"0.75rem"},"fontFamily":{"body-lg":["Inter"],"label-lg":["Inter"],"title-md":["Inter"],"headline-sm":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"],"label-sm":["Inter"],"headline-md":["Plus Jakarta Sans"],"body-sm":["Inter"],"body-md":["Inter"],"label-md":["Inter"]},"fontSize":{"body-lg":["16px",{"lineHeight":"24px","letterSpacing":"0em","fontWeight":"400"}],"label-lg":["14px",{"lineHeight":"20px","letterSpacing":"0.01em","fontWeight":"600"}],"title-md":["16px",{"lineHeight":"22px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-sm":["18px",{"lineHeight":"24px","letterSpacing":"-0.015em","fontWeight":"600"}],"headline-lg":["28px",{"lineHeight":"34px","letterSpacing":"-0.025em","fontWeight":"700"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"600"}],"headline-md":["22px",{"lineHeight":"28px","letterSpacing":"-0.02em","fontWeight":"700"}],"body-sm":["12px",{"lineHeight":"16px","letterSpacing":"0.01em","fontWeight":"400"}],"body-md":["14px",{"lineHeight":"20px","letterSpacing":"0em","fontWeight":"400"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}]}}}}</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"><div class="h-16 px-margin flex items-center justify-between"><span class="font-headline-sm text-headline-sm tracking-tight text-on-surface">Inicio</span><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="flex flex-col relative w-full px-margin pt-16 pb-24 bg-surface flex-1"><div class="flex flex-col w-full gap-space-lg">
+<!-- Top Bar: Greeting & Weather -->
+<section class="flex flex-col gap-space-sm pt-space-xs">
+<div class="flex items-start justify-between gap-gutter">
+<div class="flex flex-col gap-space-xs min-w-0">
+<h1 class="font-headline-md text-headline-md text-on-surface tracking-tight">Hola, Elena</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">Buenos días, Elena. Tienes 3 combinaciones ideales para hoy.</p>
+</div>
+</div>
+<div class="flex items-center">
+<div class="inline-flex items-center gap-1.5 bg-surface-container-lowest rounded-full px-3 py-1.5 shadow-sm">
+<span class="material-symbols-outlined text-[18px] text-secondary" style="font-variation-settings: 'FILL' 1;">partly_cloudy_day</span>
+<span class="font-label-sm text-label-sm text-on-surface">Madrid, 18°C · Parcialmente nublado</span>
+</div>
+</div>
+</section>
+<!-- Occasion Tabs -->
+<section class="flex items-center gap-space-sm overflow-x-auto py-0.5" id="occasion-tabs">
+<button class="occasion-tab px-4 py-2 rounded-full bg-primary text-on-primary font-label-md text-label-md shadow-sm transition-all whitespace-nowrap" data-occasion="trabajo" type="button">
+      Trabajo
+    </button>
+<button class="occasion-tab px-4 py-2 rounded-full bg-surface-container-lowest text-on-surface-variant font-label-md text-label-md shadow-sm transition-all whitespace-nowrap" data-occasion="casual" type="button">
+      Casual
+    </button>
+<button class="occasion-tab px-4 py-2 rounded-full bg-surface-container-lowest text-on-surface-variant font-label-md text-label-md shadow-sm transition-all whitespace-nowrap" data-occasion="noche" type="button">
+      Noche/Evento
+    </button>
+</section>
+<!-- Main Section: Centered 3-Card AI Outfit Carousel -->
+<section class="flex flex-col gap-space-md -mx-margin">
+<div class="flex items-stretch gap-gutter overflow-x-auto snap-x snap-mandatory px-margin pb-2" id="outfit-carousel">
+<!-- Card 1: Main Centered Card -->
+<article class="min-w-[84%] snap-center bg-surface-container-lowest rounded-xl shadow-md overflow-hidden flex flex-col">
+<div class="relative w-full h-72 bg-surface-container-low">
+<img class="w-full h-full object-cover" data-alt="High-resolution editorial fashion flat-lay on a clean warm ivory studio background featuring three studio-quality garment cutouts: a structured black wool blazer, a crisp white silk button-down shirt, and tailored charcoal pleated trousers, arranged with minimalist precision and soft natural daylight." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC4bpfN5pSoKWxBpyUUTf1idf66B6WodgaCrINZLPBANDV9a10EooAhfJXfMw9PlGXpzJVmagTnRccJfGLGjfDmHFPDI_Ku2MM8FafXMGrCL8-OkkxafmYNjNzudoHhbUhv_o0hfdnXEzQ6pbrXEJEQvl6ldtNUcAfqXxDHl_sVwmlFcjsmF5gZydpL7FGSpPyc2Y64sNo83BqCbFGtbn7S8MkuqHPwl-prxdvs1RNe"/>
+<div class="absolute top-3 right-3 inline-flex items-center gap-1 bg-secondary text-on-secondary rounded-full px-3 py-1 shadow-sm">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+<span class="font-label-sm text-label-sm">98% Armonía Cromática · Paleta Cálida</span>
+</div>
+</div>
+<div class="p-space-md flex items-center justify-between gap-gutter">
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-on-surface truncate">Sastrería Minimalista</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Blazer negro · Camisa seda · Pantalón pinzas</span>
+</div>
+<span class="inline-flex items-center gap-1 bg-surface-container-low text-on-surface-variant rounded-full px-2.5 py-1 font-label-sm text-label-sm shrink-0">
+            3 prendas
+          </span>
+</div>
+</article>
+<!-- Card 2: Peeking Card -->
+<article class="min-w-[84%] snap-center bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col">
+<div class="relative w-full h-72 bg-surface-container-low">
+<img class="w-full h-full object-cover" data-alt="Editorial fashion flat-lay on a warm ivory background showing a classic camel trench coat, a fine cream cashmere crewneck sweater, and straight-leg dark indigo denim jeans, lit with soft studio lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCZ31nwbqGEr6EB8Rjxgr9yGvMp3k2eOvfz643lcl6zppHI8HDtkHo2sEj-WTAnKWd-1qK9kjfBTS62ZA6sOpgOQywF5G1b_MjiWbFa1Za5Q2JUtM191_nSSmCUVCV9aj5kSR6SVW0tco_ozNgy3fVa4V7eTEB-bCvUUvbKg6KnmdWgoZRhmfcFoYMQokPcqDKLnB5qdCDKUVzG9uYSf-gmBL6kb8wUIOcCuv2EuguR"/>
+<div class="absolute top-3 right-3 inline-flex items-center gap-1 bg-secondary text-on-secondary rounded-full px-3 py-1 shadow-sm">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+<span class="font-label-sm text-label-sm">94% Armonía Cromática · Neutros</span>
+</div>
+</div>
+<div class="p-space-md flex items-center justify-between gap-gutter">
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-on-surface truncate">Capas de Entretiempo</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Gabardina camel · Punto crema · Denim</span>
+</div>
+<span class="inline-flex items-center gap-1 bg-surface-container-low text-on-surface-variant rounded-full px-2.5 py-1 font-label-sm text-label-sm shrink-0">
+            3 prendas
+          </span>
+</div>
+</article>
+<!-- Card 3: Peeking Card -->
+<article class="min-w-[84%] snap-center bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col">
+<div class="relative w-full h-72 bg-surface-container-low">
+<img class="w-full h-full object-cover" data-alt="Minimalist luxury fashion flat-lay on a warm ivory surface featuring a black satin midi slip dress, an oversized tailored wool coat, and sleek pointed-toe leather mules, soft editorial shadows." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBhFt5gEKWa1YZ2B5MART08eFrZ1XtZPccIUUiarxWT_W6xb2J4nYC6PSs613_osmOV00iGEHeXNHbTgCy1003CYGd9ac3IUjK8vlcm77hhRfYMeWfHBqp9EppyxQkNfItFMb8Amf6HuEsiyGdQI0jT3zlQ65TGR4RpcCImJAk_OvcWDx3O0eqmN2OPSlniSMxbVr0ZrioMJg0eg-hXVUpoLy_3TrlDp8kswvbqxXh2"/>
+<div class="absolute top-3 right-3 inline-flex items-center gap-1 bg-secondary text-on-secondary rounded-full px-3 py-1 shadow-sm">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+<span class="font-label-sm text-label-sm">96% Armonía Cromática · Monocromo</span>
+</div>
+</div>
+<div class="p-space-md flex items-center justify-between gap-gutter">
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-on-surface truncate">Noche Sofisticada</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Vestido satén · Abrigo lana · Mules piel</span>
+</div>
+<span class="inline-flex items-center gap-1 bg-surface-container-low text-on-surface-variant rounded-full px-2.5 py-1 font-label-sm text-label-sm shrink-0">
+            3 prendas
+          </span>
+</div>
+</article>
+</div>
+</section>
+<!-- Action Area & Status Alert -->
+<section class="flex flex-col gap-gutter">
+<button class="w-full h-12 rounded-xl bg-primary text-on-primary font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-sm active:scale-[0.99] transition-all" id="wear-today-btn" type="button">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span id="wear-today-label">Me pongo esto hoy</span>
+</button>
+<div class="w-full rounded-xl bg-surface-container px-4 py-3 flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px] text-secondary shrink-0" style="font-variation-settings: 'FILL' 1;">info</span>
+<p class="font-body-sm text-body-sm text-on-surface">
+        Atención: La chaqueta está en ‘Caja Temporada’ - Trastero
+      </p>
+</div>
+</section>
+</div>
+<script>
+  (function () {
+    const tabs = document.querySelectorAll('.occasion-tab');
+    const carousel = document.getElementById('outfit-carousel');
+    const occasionIndexMap = { trabajo: 0, casual: 1, noche: 2 };
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        tabs.forEach((t) => {
+          t.classList.remove('bg-primary', 'text-on-primary');
+          t.classList.add('bg-surface-container-lowest', 'text-on-surface-variant');
+        });
+        tab.classList.remove('bg-surface-container-lowest', 'text-on-surface-variant');
+        tab.classList.add('bg-primary', 'text-on-primary');
+
+        const idx = occasionIndexMap[tab.dataset.occasion] || 0;
+        const cards = carousel.querySelectorAll('article');
+        if (cards[idx]) {
+          cards[idx].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+      });
+    });
+
+    const wearBtn = document.getElementById('wear-today-btn');
+    const wearLabel = document.getElementById('wear-today-label');
+    let confirmed = false;
+
+    wearBtn.addEventListener('click', () => {
+      confirmed = !confirmed;
+      if (confirmed) {
+        wearBtn.classList.remove('bg-primary', 'text-on-primary');
+        wearBtn.classList.add('bg-secondary', 'text-on-secondary');
+        wearLabel.textContent = '¡Outfit registrado para hoy!';
+      } else {
+        wearBtn.classList.remove('bg-secondary', 'text-on-secondary');
+        wearBtn.classList.add('bg-primary', 'text-on-primary');
+        wearLabel.textContent = 'Me pongo esto hoy';
+      }
+    });
+  })();
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_-1px_8px_rgba(0,0,0,0.04)]" data-active-classes="text-primary font-semibold"><div class="flex justify-around items-center h-20 px-space-sm"><a aria-current="page" class="flex flex-col items-center justify-center gap-1 min-w-[48px] min-h-[48px] transition-colors text-primary font-semibold" data-path="inicio" href="#"><span class="material-symbols-outlined text-[24px]">home</span><span class="font-label-sm text-label-sm">Inicio</span></a><a class="flex flex-col items-center justify-center gap-1 min-w-[48px] min-h-[48px] text-on-surface-variant hover:text-on-surface transition-colors" data-path="armario" href="#"><span class="material-symbols-outlined text-[24px]">checkroom</span><span class="font-label-sm text-label-sm">Armario</span></a><a aria-label="Añadir prenda" class="flex items-center justify-center -mt-6 w-14 h-14 rounded-full bg-primary text-on-primary shadow-[0_4px_12px_rgba(0,0,0,0.15)] hover:opacity-90 transition-opacity" data-path="nuevo-registro" href="#"><span class="material-symbols-outlined text-[28px]">add</span></a><a class="flex flex-col items-center justify-center gap-1 min-w-[48px] min-h-[48px] text-on-surface-variant hover:text-on-surface transition-colors" data-path="estudio" href="#"><span class="material-symbols-outlined text-[24px]">auto_awesome</span><span class="font-label-sm text-label-sm">Estudio</span></a><a class="flex flex-col items-center justify-center gap-1 min-w-[48px] min-h-[48px] text-on-surface-variant hover:text-on-surface transition-colors" data-path="analitica" href="#"><span class="material-symbols-outlined text-[24px]">bar_chart</span><span class="font-label-sm text-label-sm">Analítica</span></a></div></nav></body></html>
+
+<!-- 3. Mi Armario y Geolocalización -->
+<!DOCTYPE html>
+
+<html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-tertiary-fixed":"#002113","surface-container-low":"#f4f3f0","on-error-container":"#93000a","background":"#faf9f6","primary-fixed":"#e5e2e1","surface-variant":"#e3e2df","surface-tint":"#5f5e5e","outline":"#747878","inverse-on-surface":"#f2f1ee","primary-fixed-dim":"#c8c6c5","on-background":"#1a1c1a","on-primary-container":"#858383","secondary":"#4b41e1","on-primary-fixed-variant":"#474646","error-container":"#ffdad6","tertiary":"#000000","on-secondary-fixed-variant":"#3323cc","surface-container-lowest":"#ffffff","on-tertiary-container":"#009668","surface-dim":"#dbdad7","on-tertiary-fixed-variant":"#005236","on-primary-fixed":"#1c1b1b","on-error":"#ffffff","primary":"#000000","surface-container-high":"#e9e8e5","on-tertiary":"#ffffff","on-secondary":"#ffffff","surface":"#faf9f6","surface-container-highest":"#e3e2df","tertiary-fixed-dim":"#4edea3","surface-container":"#efeeeb","surface-bright":"#faf9f6","on-secondary-container":"#fffbff","inverse-surface":"#2f312f","secondary-fixed":"#e2dfff","secondary-fixed-dim":"#c3c0ff","inverse-primary":"#c8c6c5","outline-variant":"#c4c7c7","tertiary-fixed":"#6ffbbe","tertiary-container":"#002113","primary-container":"#1c1b1b","on-primary":"#ffffff","on-surface":"#1a1c1a","error":"#ba1a1a","on-surface-variant":"#444748","on-secondary-fixed":"#0f0069","secondary-container":"#645efb"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-sm":"0.5rem","space-lg":"1.5rem","space-xl":"2rem","space-md":"1rem","space-xs":"0.25rem","margin":"1.25rem","gutter":"0.75rem"},"fontFamily":{"body-lg":["Inter"],"label-lg":["Inter"],"title-md":["Inter"],"headline-sm":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"],"label-sm":["Inter"],"headline-md":["Plus Jakarta Sans"],"body-sm":["Inter"],"body-md":["Inter"],"label-md":["Inter"]},"fontSize":{"body-lg":["16px",{"lineHeight":"24px","letterSpacing":"0em","fontWeight":"400"}],"label-lg":["14px",{"lineHeight":"20px","letterSpacing":"0.01em","fontWeight":"600"}],"title-md":["16px",{"lineHeight":"22px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-sm":["18px",{"lineHeight":"24px","letterSpacing":"-0.015em","fontWeight":"600"}],"headline-lg":["28px",{"lineHeight":"34px","letterSpacing":"-0.025em","fontWeight":"700"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"600"}],"headline-md":["22px",{"lineHeight":"28px","letterSpacing":"-0.02em","fontWeight":"700"}],"body-sm":["12px",{"lineHeight":"16px","letterSpacing":"0.01em","fontWeight":"400"}],"body-md":["14px",{"lineHeight":"20px","letterSpacing":"0em","fontWeight":"400"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}]}}}}</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"><div class="h-16 px-margin flex items-center justify-between"><span class="font-headline-sm text-headline-sm tracking-tight text-on-surface">Armario</span><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="flex flex-col relative w-full px-margin pt-16 pb-24 bg-surface flex-1"><div class="flex flex-col w-full gap-space-md pb-space-lg">
+<div class="flex items-center gap-gutter w-full">
+<div class="relative flex-1 flex items-center bg-surface-container-lowest rounded-xl shadow-[0_2px_8px_rgba(0,0,0,0.04)] h-12 px-space-md">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px] mr-space-sm shrink-0">search</span>
+<input class="w-full bg-transparent font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none min-w-0" placeholder="Buscar por tejido, estilo o marca..." type="text"/>
+</div>
+<button aria-label="Filtros avanzados" class="w-12 h-12 rounded-xl bg-surface-container-lowest shadow-[0_2px_8px_rgba(0,0,0,0.04)] flex items-center justify-center text-on-surface shrink-0 active:scale-95 transition-transform" type="button">
+<span class="material-symbols-outlined text-[20px]">tune</span>
+</button>
+</div>
+<div class="flex items-center gap-space-sm overflow-x-auto pb-1 -mx-margin px-margin" id="location-pills">
+<button class="loc-pill shrink-0 px-space-md py-2 rounded-full bg-surface-container-lowest text-on-surface-variant font-label-md text-label-md shadow-[0_1px_4px_rgba(0,0,0,0.03)] transition-all" data-loc="Todo" type="button">
+      Todo (84)
+    </button>
+<button class="loc-pill shrink-0 px-space-md py-2 rounded-full bg-primary text-on-primary font-label-md text-label-md shadow-[0_2px_8px_rgba(0,0,0,0.08)] transition-all" data-loc="Armario Principal" type="button">
+      Armario Principal (52)
+    </button>
+<button class="loc-pill shrink-0 px-space-md py-2 rounded-full bg-surface-container-lowest text-on-surface-variant font-label-md text-label-md shadow-[0_1px_4px_rgba(0,0,0,0.03)] transition-all" data-loc="Caja Temporada" type="button">
+      Caja Temporada (20)
+    </button>
+<button class="loc-pill shrink-0 px-space-md py-2 rounded-full bg-error-container/40 text-on-error-container font-label-md text-label-md flex items-center gap-1.5 transition-all" data-loc="Lavandería" type="button">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+      Lavandería (8)
+    </button>
+<button class="loc-pill shrink-0 px-space-md py-2 rounded-full bg-surface-container-lowest text-on-surface-variant font-label-md text-label-md transition-all" data-loc="Tintorería" type="button">
+      Tintorería (4)
+    </button>
+</div>
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center gap-space-xs overflow-x-auto -mx-margin px-margin" id="category-pills">
+<button class="cat-pill shrink-0 px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface font-label-sm text-label-sm transition-colors" type="button">Todo</button>
+<button class="cat-pill shrink-0 px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm transition-colors" type="button">Tops</button>
+<button class="cat-pill shrink-0 px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm transition-colors" type="button">Inferiores</button>
+<button class="cat-pill shrink-0 px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm transition-colors" type="button">Vestidos</button>
+<button class="cat-pill shrink-0 px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm transition-colors" type="button">Abrigos</button>
+<button class="cat-pill shrink-0 px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm transition-colors" type="button">Calzado</button>
+</div>
+<div class="flex items-center justify-between gap-space-sm">
+<div class="flex items-center gap-2">
+<button aria-label="Negro" class="color-dot w-5 h-5 rounded-full bg-primary shadow-sm transition-transform active:scale-90" type="button"></button>
+<button aria-label="Beige" class="color-dot w-5 h-5 rounded-full bg-surface-dim shadow-sm transition-transform active:scale-90" type="button"></button>
+<button aria-label="Azul" class="color-dot w-5 h-5 rounded-full bg-secondary shadow-sm transition-transform active:scale-90" type="button"></button>
+<button aria-label="Verde" class="color-dot w-5 h-5 rounded-full bg-on-tertiary-container shadow-sm transition-transform active:scale-90" type="button"></button>
+</div>
+<div class="flex items-center gap-1.5">
+<button class="season-pill px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm transition-colors" type="button">Primavera/Verano</button>
+<button class="season-pill px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm transition-colors" type="button">Otoño/Invierno</button>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-gutter w-full" id="garment-grid">
+<article class="garment-card flex flex-col bg-surface-container-lowest rounded-xl shadow-[0_2px_8px_rgba(0,0,0,0.04)] overflow-hidden transition-transform active:scale-[0.98]" data-category="Abrigos" data-location="Armario Principal">
+<div class="relative w-full aspect-[4/5] bg-surface-container-low/60 flex items-center justify-center p-space-sm">
+<img class="w-full h-full object-contain" data-alt="Studio-quality transparent cutout of a classic blue denim jacket with subtle vintage wash, crisp silver buttons, and structured collar, floating cleanly on a soft warm ivory minimalist background, high-fashion editorial lookbook photography, soft diffused studio lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAS4DsKy0pfXJf23YmhjRS7w3q2rhT7zBm_UQHox251KQ3hycbJkfWsizOrltuza4NeJsNBS-h8Nt0uQVh4wYAYE_-Iu3tUDSlzeFqv_8iX32F7sHteZGb_d8X_lqfy8W-Ft4-nIxo9X0lvmBgrU6SsKT4bXKj2VYs-jfXlyhlnYTSFusPFF6_iJSems8aeZSO22lZENbUFAyTdIpJBOC5q4G_kxSrf0mGw-u4TY8c1"/>
+<div class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-tertiary-fixed/40 backdrop-blur-sm flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-on-tertiary-container"></span>
+<span class="font-label-sm text-label-sm text-on-tertiary-fixed-variant">Armario Principal</span>
+</div>
+<div class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-full bg-surface-container-lowest/90 backdrop-blur-sm shadow-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums">$3.20/uso</span>
+</div>
+</div>
+<div class="p-3 flex flex-col gap-0.5">
+<h3 class="font-title-md text-title-md text-on-surface truncate">Chaqueta Denim Azul</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Levi's · Algodón 100%</p>
+</div>
+</article>
+<article class="garment-card flex flex-col bg-surface-container-lowest rounded-xl shadow-[0_2px_8px_rgba(0,0,0,0.04)] overflow-hidden transition-transform active:scale-[0.98]" data-category="Calzado" data-location="Armario Principal">
+<div class="relative w-full aspect-[4/5] bg-surface-container-low/60 flex items-center justify-center p-space-sm">
+<img class="w-full h-full object-contain" data-alt="Studio-quality transparent cutout of minimalist white leather sneakers with clean tonal stitching and low-profile rubber sole, floating cleanly on a soft warm ivory minimalist background, high-fashion editorial lookbook photography, crisp studio lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDB6Z_PMRzo_4kKW5MD8ZJRWwYfsjXRP05Dcu_-xbyyerI1aOs-iXn6FZsHmaJ5-ezrYuY691H6Ma321SQq39AUfyx7qGS6H8i9YuxY9QMcrhamqSOiPvUdukWvrFVS3ItjF4EBBsYAN9mJxJonS6bffXQ159eZOCU8n1ymMdIJIKZsovOjsznF0dU0kCeaozhvz_-gkna1wMLoW_rxnasQQHSg06wUS5yPk48kqAzG"/>
+<div class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-tertiary-fixed/40 backdrop-blur-sm flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-on-tertiary-container"></span>
+<span class="font-label-sm text-label-sm text-on-tertiary-fixed-variant">Armario Principal</span>
+</div>
+<div class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-full bg-surface-container-lowest/90 backdrop-blur-sm shadow-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums">$1.85/uso</span>
+</div>
+</div>
+<div class="p-3 flex flex-col gap-0.5">
+<h3 class="font-title-md text-title-md text-on-surface truncate">Zapatillas Piel Blancas</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Common Projects · Piel</p>
+</div>
+</article>
+<article class="garment-card flex flex-col bg-surface-container-lowest rounded-xl shadow-[0_2px_8px_rgba(0,0,0,0.04)] overflow-hidden transition-transform active:scale-[0.98]" data-category="Tops" data-location="Armario Principal">
+<div class="relative w-full aspect-[4/5] bg-surface-container-low/60 flex items-center justify-center p-space-sm">
+<img class="w-full h-full object-contain" data-alt="Studio-quality transparent cutout of a fluid black silk button-down shirt with subtle natural sheen and relaxed tailored drape, floating cleanly on a soft warm ivory minimalist background, high-fashion editorial lookbook photography, soft studio lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCklmD6srlCWyLFPTm6ZauHL0qpPHe6XW_CdNZ6doo5Ufo4QQQCd1iwvfl8FsKGdruIJmMN_HmFevuyvIilORErXOAAw0_B5dvGPqY6E5JFKrK1ZE_BEbXbXJ5APW4k8FJP_cwb_rJzx9EgXyYKQeeo6Tk_gVHU0Zag0jtL9RqGLJWbb24YqwOtG51ernLCn8eFRjxKe-fdae1bx1rtEkK99w6ryOiNUTrbmiwhhLZH"/>
+<div class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-tertiary-fixed/40 backdrop-blur-sm flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-on-tertiary-container"></span>
+<span class="font-label-sm text-label-sm text-on-tertiary-fixed-variant">Armario Principal</span>
+</div>
+<div class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-full bg-surface-container-lowest/90 backdrop-blur-sm shadow-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums">$4.50/uso</span>
+</div>
+</div>
+<div class="p-3 flex flex-col gap-0.5">
+<h3 class="font-title-md text-title-md text-on-surface truncate">Camisa Seda Negra</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Theory · Seda Morera</p>
+</div>
+</article>
+<article class="garment-card flex flex-col bg-surface-container-lowest rounded-xl shadow-[0_2px_8px_rgba(0,0,0,0.04)] overflow-hidden transition-transform active:scale-[0.98]" data-category="Inferiores" data-location="Armario Principal">
+<div class="relative w-full aspect-[4/5] bg-surface-container-low/60 flex items-center justify-center p-space-sm">
+<img class="w-full h-full object-contain" data-alt="Studio-quality transparent cutout of tailored beige wool-blend wide-leg trousers with crisp front pleats, floating cleanly on a soft warm ivory minimalist background, high-fashion editorial lookbook photography, soft diffused studio lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuArrQyur8eROVwPrMLrQAoGmLMpDoC9RHTXkjtalDyyCk3FTY3CuAm48NdqplFrZZlFvn6zgqWBGgX6ibncURwmqIH1FYctyIVteepusUTWPG-NIs5iE7Gg-ZgcB7RS8LsBwUyzdo-ioLSeMUC1qus5QmP3IYC8FBlsWxHc2uKB8XIekVTj6MfJR_jBdHdgl4ZSWeAjkyXqRcqPyozUG00D-KRW8VAV3twXgKIdiFFf"/>
+<div class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-tertiary-fixed/40 backdrop-blur-sm flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-on-tertiary-container"></span>
+<span class="font-label-sm text-label-sm text-on-tertiary-fixed-variant">Armario Principal</span>
+</div>
+<div class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-full bg-surface-container-lowest/90 backdrop-blur-sm shadow-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums">$2.90/uso</span>
+</div>
+</div>
+<div class="p-3 flex flex-col gap-0.5">
+<h3 class="font-title-md text-title-md text-on-surface truncate">Pantalón Pinzas Beige</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">COS · Lana Fría</p>
+</div>
+</article>
+</div>
+</div>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const locPills = document.querySelectorAll('.loc-pill');
+    locPills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        locPills.forEach(p => {
+          p.classList.remove('bg-primary', 'text-on-primary', 'shadow-[0_2px_8px_rgba(0,0,0,0.08)]');
+          if (!p.dataset.loc.includes('Lavandería')) {
+            p.classList.add('bg-surface-container-lowest', 'text-on-surface-variant');
+          }
+        });
+        pill.classList.remove('bg-surface-container-lowest', 'text-on-surface-variant');
+        pill.classList.add('bg-primary', 'text-on-primary', 'shadow-[0_2px_8px_rgba(0,0,0,0.08)]');
+      });
+    });
+
+    const catPills = document.querySelectorAll('.cat-pill');
+    const cards = document.querySelectorAll('.garment-card');
+    catPills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        catPills.forEach(p => {
+          p.classList.remove('bg-surface-container-high', 'text-on-surface');
+          p.classList.add('bg-surface-container-low', 'text-on-surface-variant');
+        });
+        pill.classList.remove('bg-surface-container-low', 'text-on-surface-variant');
+        pill.classList.add('bg-surface-container-high', 'text-on-surface');
+
+        const selected = pill.textContent.trim();
+        cards.forEach(card => {
+          if (selected === 'Todo' || card.dataset.category === selected) {
+            card.style.display = 'flex';
+          } else {
+            card.style.display = 'none';
+          }
+        });
+      });
+    });
+  });
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_-1px_8px_rgba(0,0,0,0.04)]" data-active-classes="text-primary font-semibold"><div class="flex justify-around items-center h-20 px-space-sm"><a class="flex flex-col items-center justify-center gap-1 min-w-[48px] min-h-[48px] text-on-surface-variant hover:text-on-surface transition-colors" data-path="inicio" href="#"><span class="material-symbols-outlined text-[24px]">home</span><span class="font-label-sm text-label-sm">Inicio</span></a><a aria-current="page" class="flex flex-col items-center justify-center gap-1 min-w-[48px] min-h-[48px] transition-colors text-primary font-semibold" data-path="armario" href="#"><span class="material-symbols-outlined text-[24px]">checkroom</span><span class="font-label-sm text-label-sm">Armario</span></a><a aria-label="Añadir prenda" class="flex items-center justify-center -mt-6 w-14 h-14 rounded-full bg-primary text-on-primary shadow-[0_4px_12px_rgba(0,0,0,0.15)] hover:opacity-90 transition-opacity" data-path="nuevo-registro" href="#"><span class="material-symbols-outlined text-[28px]">add</span></a><a class="flex flex-col items-center justify-center gap-1 min-w-[48px] min-h-[48px] text-on-surface-variant hover:text-on-surface transition-colors" data-path="estudio" href="#"><span class="material-symbols-outlined text-[24px]">auto_awesome</span><span class="font-label-sm text-label-sm">Estudio</span></a><a class="flex flex-col items-center justify-center gap-1 min-w-[48px] min-h-[48px] text-on-surface-variant hover:text-on-surface transition-colors" data-path="analitica" href="#"><span class="material-symbols-outlined text-[24px]">bar_chart</span><span class="font-label-sm text-label-sm">Analítica</span></a></div></nav></body></html>
+
+<!-- 5. Estudio de Combinaciones (Canvas) -->
+<!DOCTYPE html>
+
+<html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-tertiary-fixed":"#002113","surface-container-low":"#f4f3f0","on-error-container":"#93000a","background":"#faf9f6","primary-fixed":"#e5e2e1","surface-variant":"#e3e2df","surface-tint":"#5f5e5e","outline":"#747878","inverse-on-surface":"#f2f1ee","primary-fixed-dim":"#c8c6c5","on-background":"#1a1c1a","on-primary-container":"#858383","secondary":"#4b41e1","on-primary-fixed-variant":"#474646","error-container":"#ffdad6","tertiary":"#000000","on-secondary-fixed-variant":"#3323cc","surface-container-lowest":"#ffffff","on-tertiary-container":"#009668","surface-dim":"#dbdad7","on-tertiary-fixed-variant":"#005236","on-primary-fixed":"#1c1b1b","on-error":"#ffffff","primary":"#000000","surface-container-high":"#e9e8e5","on-tertiary":"#ffffff","on-secondary":"#ffffff","surface":"#faf9f6","surface-container-highest":"#e3e2df","tertiary-fixed-dim":"#4edea3","surface-container":"#efeeeb","surface-bright":"#faf9f6","on-secondary-container":"#fffbff","inverse-surface":"#2f312f","secondary-fixed":"#e2dfff","secondary-fixed-dim":"#c3c0ff","inverse-primary":"#c8c6c5","outline-variant":"#c4c7c7","tertiary-fixed":"#6ffbbe","tertiary-container":"#002113","primary-container":"#1c1b1b","on-primary":"#ffffff","on-surface":"#1a1c1a","error":"#ba1a1a","on-surface-variant":"#444748","on-secondary-fixed":"#0f0069","secondary-container":"#645efb"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-sm":"0.5rem","space-lg":"1.5rem","space-xl":"2rem","space-md":"1rem","space-xs":"0.25rem","margin":"1.25rem","gutter":"0.75rem"},"fontFamily":{"body-lg":["Inter"],"label-lg":["Inter"],"title-md":["Inter"],"headline-sm":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"],"label-sm":["Inter"],"headline-md":["Plus Jakarta Sans"],"body-sm":["Inter"],"body-md":["Inter"],"label-md":["Inter"]},"fontSize":{"body-lg":["16px",{"lineHeight":"24px","letterSpacing":"0em","fontWeight":"400"}],"label-lg":["14px",{"lineHeight":"20px","letterSpacing":"0.01em","fontWeight":"600"}],"title-md":["16px",{"lineHeight":"22px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-sm":["18px",{"lineHeight":"24px","letterSpacing":"-0.015em","fontWeight":"600"}],"headline-lg":["28px",{"lineHeight":"34px","letterSpacing":"-0.025em","fontWeight":"700"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"600"}],"headline-md":["22px",{"lineHeight":"28px","letterSpacing":"-0.02em","fontWeight":"700"}],"body-sm":["12px",{"lineHeight":"16px","letterSpacing":"0.01em","fontWeight":"400"}],"body-md":["14px",{"lineHeight":"20px","letterSpacing":"0em","fontWeight":"400"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}]}}}}</script></head><body class="bg-surface font-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"><div class="h-16 px-margin flex items-center justify-between"><span class="font-headline-sm text-headline-sm tracking-tight text-on-surface">Estudio</span><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="flex flex-col relative w-full px-margin pt-16 pb-24 bg-surface flex-1"><div class="flex flex-col w-full gap-space-md pb-space-md">
+<!-- Header Bar -->
+<div class="flex flex-col gap-space-sm pt-space-xs">
+<div class="flex items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-xs min-w-0 flex-1">
+<input aria-label="Título del look" class="font-headline-sm text-headline-sm text-on-surface bg-transparent outline-none w-full truncate focus:bg-surface-container-lowest focus:px-space-sm focus:py-space-xs focus:rounded-lg transition-all" id="outfit-title" type="text" value="Look Oficina Otoño"/>
+<button aria-label="Editar título" class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors shrink-0" onclick="document.getElementById('outfit-title').focus()" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</div>
+<button class="h-10 px-space-md rounded-xl bg-primary text-on-primary font-label-lg text-label-lg flex items-center gap-space-xs shrink-0 shadow-sm active:scale-95 transition-transform" id="save-look-btn" type="button">
+<span class="material-symbols-outlined text-[18px]" id="save-icon">bookmark</span>
+<span id="save-text">Guardar Look</span>
+</button>
+</div>
+<div class="flex items-center justify-between">
+<button class="inline-flex items-center gap-space-xs px-space-md py-1.5 rounded-full bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm active:scale-95 transition-transform" id="occasion-pill" type="button">
+<span class="w-2 h-2 rounded-full bg-on-tertiary-container"></span>
+<span id="occasion-label">Oficina · Otoño</span>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">expand_more</span>
+</button>
+<span class="font-body-sm text-body-sm text-on-surface-variant">4 prendas seleccionadas</span>
+</div>
+</div>
+<!-- Color Harmony Bar -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[18px] text-on-tertiary-container" style="font-variation-settings: 'FILL' 1;">palette</span>
+<span class="font-label-lg text-label-lg text-on-surface">Armonía de Color: 94%</span>
+</div>
+<span class="px-2.5 py-0.5 rounded-full bg-tertiary-fixed/40 text-on-tertiary-fixed-variant font-label-sm text-label-sm">
+        Tonos Análogos / Cálidos
+      </span>
+</div>
+<div class="relative w-full h-2.5 rounded-full bg-gradient-to-r from-secondary via-tertiary-fixed-dim via-primary-fixed-dim to-on-tertiary-container">
+<div class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-surface-container-lowest shadow-md flex items-center justify-center" style="left: 94%;">
+<span class="w-2 h-2 rounded-full bg-on-tertiary-container"></span>
+</div>
+</div>
+</div>
+<!-- Main Interactive Canvas (Flat-Lay Styling Board) -->
+<div class="relative w-full h-[380px] rounded-xl bg-surface-container-low shadow-sm overflow-hidden p-space-md">
+<!-- Subtle editorial grid dots -->
+<div class="absolute inset-0 opacity-30 pointer-events-none" style="background-image: radial-gradient(circle, #c4c7c7 1px, transparent 1px); background-size: 20px 20px;"></div>
+<!-- Floating Canvas Helper -->
+<div class="relative z-10 flex items-center justify-between mb-space-xs">
+<span class="px-2.5 py-1 rounded-full bg-surface-container-lowest/90 backdrop-blur-sm font-label-sm text-label-sm text-on-surface-variant shadow-sm">
+        Lienzo Flat-Lay
+      </span>
+<button aria-label="Reorganizar prendas" class="w-8 h-8 rounded-full bg-surface-container-lowest/90 backdrop-blur-sm flex items-center justify-center text-on-surface-variant shadow-sm active:scale-95 transition-transform" id="reset-canvas-btn" type="button">
+<span class="material-symbols-outlined text-[18px]">refresh</span>
+</button>
+</div>
+<!-- Layered Garment Cutouts -->
+<!-- 1. White Turtleneck Top (Base layer upper-right) -->
+<button class="garment-item absolute top-10 right-6 w-40 h-44 rounded-xl bg-surface-container-lowest/80 backdrop-blur-sm p-1.5 shadow-md transition-all duration-200 hover:scale-[1.03] active:scale-95 z-10" data-garment="Cuello Alto Blanco" type="button">
+<img class="w-full h-full object-cover rounded-lg" data-alt="Studio flat-lay cutout of a crisp ivory white ribbed merino wool turtleneck sweater, neatly folded sleeves, soft diffused natural daylight, minimalist editorial fashion photography on a clean warm alabaster background, sharp fabric texture." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBfq2DqBsRNmXeL_ylQ1T7fecce8gp1L9GSfUs7K-CKP3q-CLRiVhu_y4FFx4yoQvLWZ8InUutiGswfWX0STfMoR5frbm6klxDVM3MZMrpd8JaXWTj9-Uw1W77XX1qXCNPoRi3NVyzwQBakQu8GuluhiQkkgtUIfyW_G7f9zoWmkcdzWdcBP7YrNrrZnd-gfpEsNC9HVUSErIY_RZffcOr-c2M4hAE5wX-QiBH9dNLf"/>
+<span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-surface-container-lowest/95 font-label-sm text-label-sm text-on-surface shadow-sm">
+        Top · Blanco
+      </span>
+</button>
+<!-- 2. Beige Long Trench Coat (Overlapping upper-left) -->
+<button class="garment-item absolute top-14 left-4 w-44 h-56 rounded-xl bg-surface-container-lowest/85 backdrop-blur-sm p-1.5 shadow-lg transition-all duration-200 hover:scale-[1.03] active:scale-95 z-20" data-garment="Gabardina Beige" type="button">
+<img class="w-full h-full object-cover rounded-lg" data-alt="Studio flat-lay cutout of a classic long tailored beige cotton gabardine trench coat with tortoiseshell buttons and waist belt, draped artfully, soft editorial morning light, high-fashion lookbook minimalism on a warm ivory surface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAly6M5KqAxJYOK7eDeLdAdzN6_8Qo4xmjZ7hqOgJ3kJnZduzd8ZomJII0bWCgoBYm_64wC_MmHxtZW0p7VhYlSwQTBI8ng17jhMo9is5zFfM_Ntg_XCnNL4wXdNjmJPCen_UBOSZOM9IVEwjAmTnxwi2YKcM592gytAM3OdX5bcAR4JgGrf6uMm3yASL6XqzjPt2mp_Lb6p2aU2ixOaa1lQ-Y6q28JqXq1oudJ4UzK"/>
+<span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-surface-container-lowest/95 font-label-sm text-label-sm text-on-surface shadow-sm">
+        Abrigo · Beige
+      </span>
+</button>
+<!-- 3. Dark Tailored Denim Jeans (Lower-right) -->
+<button class="garment-item absolute bottom-12 right-5 w-40 h-44 rounded-xl bg-surface-container-lowest/85 backdrop-blur-sm p-1.5 shadow-md transition-all duration-200 hover:scale-[1.03] active:scale-95 z-15" data-garment="Jeans Rectos Oscuros" type="button">
+<img class="w-full h-full object-cover rounded-lg" data-alt="Studio flat-lay cutout of dark indigo tailored straight-leg denim jeans with clean hems and subtle contrast stitching, neatly laid flat, soft natural studio lighting, minimalist luxury wardrobe editorial aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB0XjQvztK21EF6Ky8mPTbUQO2SrtjIrNnMSWE1t6kqSNiChM1MedfI2KATJ5ePyVT5g2v69kQbqd0-ADXHk2DBFHpxD2kx1h7LOUTvH0qWrCunH7wg7tAYeh5f8nOOhD99KIMf3cSL3tsrCMAuwLlfC6ut9_AhO-JmzeeUk7HTM7naTaAUwQpZF23EYfYrVX070bR9LCHU7U9vSY4NaJA51fna9t-gUEtOwJh3Y7Cv"/>
+<span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-surface-container-lowest/95 font-label-sm text-label-sm text-on-surface shadow-sm">
+        Inferior · Índigo
+      </span>
+</button>
+<!-- 4. Brown Leather Loafers (Bottom-left) -->
+<button class="garment-item absolute bottom-3 left-10 w-36 h-24 rounded-xl bg-surface-container-lowest/90 backdrop-blur-sm p-1.5 shadow-lg transition-all duration-200 hover:scale-[1.03] active:scale-95 z-30" data-garment="Mocasines Piel Marrón" type="button">
+<img class="w-full h-full object-cover rounded-lg" data-alt="Studio flat-lay cutout of a pair of rich cognac brown polished calfskin penny loafers, angled side-by-side, warm sunlit studio shadows, refined Italian leather craftsmanship, minimalist fashion lookbook style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBAteigtwaYRI1n5M58RUKfn9yybIiKGvJwJixUPM0X176t_nz5pImWjFueeAF_IDA8BxCW9gKQNbPayvk_skEIt9-j6FxPcrb_1FvTE1tXyLqCF4TdlGyNVGpBVhTgNz8G7FJmmUZ5uKTWvVGMnOIsRZuFbUgAlW4APnBbudM68aGWzM07c2imsph39yLAWmsQWwupo5dQLjbpNvAGeL_1F8UUuSy8mLdF33CbZzke"/>
+<span class="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-full bg-surface-container-lowest/95 font-label-sm text-label-sm text-on-surface shadow-sm">
+        Calzado · Piel
+      </span>
+</button>
+<!-- Selected Garment Toast -->
+<div class="hidden absolute bottom-3 right-3 z-40 px-3 py-1.5 rounded-full bg-inverse-surface text-inverse-on-surface font-label-sm text-label-sm shadow-md" id="canvas-toast"></div>
+</div>
+<!-- Floating AI Action Button -->
+<div class="flex justify-center -mt-2 z-20">
+<button class="w-full h-12 rounded-xl bg-secondary text-on-secondary font-label-lg text-label-lg flex items-center justify-center gap-space-sm shadow-md active:scale-[0.98] transition-transform" id="ai-complete-btn" type="button">
+<span class="material-symbols-outlined text-[20px]">auto_fix_high</span>
+<span>Completar look con IA</span>
+</button>
+</div>
+<!-- Bottom Dock: Tabbed Drawer -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-md flex flex-col gap-space-md">
+<!-- Category Tabs -->
+<div class="flex items-center gap-space-xs overflow-x-auto pb-1">
+<button class="category-tab px-3.5 py-1.5 rounded-full bg-primary text-on-primary font-label-md text-label-md shrink-0 transition-colors" data-tab="Tops" type="button">
+        Tops
+      </button>
+<button class="category-tab px-3.5 py-1.5 rounded-full bg-surface-container text-on-surface-variant font-label-md text-label-md shrink-0 transition-colors" data-tab="Inferiores" type="button">
+        Inferiores
+      </button>
+<button class="category-tab px-3.5 py-1.5 rounded-full bg-surface-container text-on-surface-variant font-label-md text-label-md shrink-0 transition-colors" data-tab="Abrigos" type="button">
+        Abrigos
+      </button>
+<button class="category-tab px-3.5 py-1.5 rounded-full bg-surface-container text-on-surface-variant font-label-md text-label-md shrink-0 transition-colors" data-tab="Calzado" type="button">
+        Calzado
+      </button>
+<button class="category-tab px-3.5 py-1.5 rounded-full bg-surface-container text-on-surface-variant font-label-md text-label-md shrink-0 transition-colors" data-tab="Accesorios" type="button">
+        Accesorios
+      </button>
+</div>
+<!-- Drawer Items Row -->
+<div class="flex items-center gap-space-sm overflow-x-auto" id="drawer-items">
+<button class="drawer-card w-20 shrink-0 flex flex-col items-center gap-1 p-1.5 rounded-xl bg-surface-container-low active:scale-95 transition-transform" type="button">
+<img class="w-16 h-16 object-cover rounded-lg" data-alt="Minimalist white cotton poplin button-down shirt folded neatly, soft studio lighting, warm ivory background, editorial wardrobe app thumbnail." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBAN6-mVJ1ic41pky_o2naknN05qoaSxn_aApv0nW9Q9vlaXxiMW-JCUxq0WV-mb9lVQY5BoOGIkErUIV6SH0EFq5EFF_GBA92bobZ_uD9xTKKxM1oqj66TEd1uG9_YgkdTPQh4PCtUxpNCzwHfgrAOSSeVBh_kF3gIW1DAjyU0eTeGvEQN9Wec7OjjZsHDnCOfkv_vxd-RQIWyph9nzPztMcj8K-aizEYECtpl7hn8"/>
+<span class="font-label-sm text-label-sm text-on-surface truncate w-full text-center">Camisa Popelín</span>
+</button>
+<button class="drawer-card w-20 shrink-0 flex flex-col items-center gap-1 p-1.5 rounded-xl bg-surface-container-low active:scale-95 transition-transform" type="button">
+<img class="w-16 h-16 object-cover rounded-lg" data-alt="Soft oatmeal cashmere crewneck knit sweater, flat-lay studio shot, gentle natural shadows, luxury minimalist fashion." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBj5zKzG7iCzcTkzk_maaII0YU1g46OxKu7Mh5IfXLM6UfMbKWqWQLuSsjLUJdBEjHp9QpBG8yVFhoPVvGRLJ-AB_O2J8fh-Wh0lTIuZdBVtQv1SmFiNz9NTrf_ErCW3hginEqn0wnZ7BOBUqi15YX89zORpxyu9y12H5NFthriS65IixhtGnjoIyZjDZIu-k4ZIv8Wa6eA1smEdt6iHlE5ymS_foOm_aUBIl5vBas7"/>
+<span class="font-label-sm text-label-sm text-on-surface truncate w-full text-center">Jersey Cashmere</span>
+</button>
+<button class="drawer-card w-20 shrink-0 flex flex-col items-center gap-1 p-1.5 rounded-xl bg-surface-container-low active:scale-95 transition-transform" type="button">
+<img class="w-16 h-16 object-cover rounded-lg" data-alt="Charcoal grey ribbed silk-blend sleeveless top, clean flat-lay studio photography, warm neutral aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCwiabZbCU1x8UjPKeC9DTcGiskNsT0U7N7fsdn3dJ-SohiQJKRkG1K8Jr9ZcL1r42aU5MFddEaERfXAJpsGDGiPCaCKwU6_YV9g1gvWcJqxwulLvTkL_O-44u-o5gcNMO_EVVv2tk9H4zG2W45-nL_VTygaJRQ-f2XtU8XCHsNiOug15PRNP4X9Cn-_q2qiJoJVFtRmKj17mk_VZA9Qqy-l2cZZJXkQri4evNERQd-"/>
+<span class="font-label-sm text-label-sm text-on-surface truncate w-full text-center">Top Seda Gris</span>
+</button>
+<button class="drawer-card w-20 shrink-0 flex flex-col items-center gap-1 p-1.5 rounded-xl bg-surface-container-low active:scale-95 transition-transform" type="button">
+<img class="w-16 h-16 object-cover rounded-lg" data-alt="Classic navy blue and white Breton striped long-sleeve cotton tee, crisp flat-lay studio shot, editorial minimalism." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBZWhVBFqgSHuVoiht6fAnaUW-28WZvB4TnMdRAwEIG2bVT3WmaDwRUa0-WhCSP3X235UzjFjY7ugsBKS05l5gmTSSEh_rM6ce5gXgj83h_BVsDNfiQwAJf0uePJCxNvOvqm_4TR88KqejGmxSrd3LmMPa0YWT6QtSbbpAcEEhphR0VWSNlbEU5UED8tXg8hAAY25RZpTqUNhQO6bnn_psCBYk7EEYblDxcE0gpLOv_"/>
+<span class="font-label-sm text-label-sm text-on-surface truncate w-full text-center">Camiseta Rayas</span>
+</button>
+</div>
+</div>
+</div>
+<script>
+  (function () {
+    const occasions = ['Oficina · Otoño', 'Casual · Diario', 'Noche · Cena', 'Fin de semana'];
+    let occasionIdx = 0;
+    const occasionPill = document.getElementById('occasion-pill');
+    const occasionLabel = document.getElementById('occasion-label');
+
+    if (occasionPill && occasionLabel) {
+      occasionPill.addEventListener('click', () => {
+        occasionIdx = (occasionIdx + 1) % occasions.length;
+        occasionLabel.textContent = occasions[occasionIdx];
+      });
+    }
+
+    const saveBtn = document.getElementById('save-look-btn');
+    const saveIcon = document.getElementById('save-icon');
+    const saveText = document.getElementById('save-text');
+    let saved = false;
+
+    if (saveBtn) {
+      saveBtn.addEventListener('click', () => {
+        saved = !saved;
+        if (saved) {
+          saveIcon.textContent = 'check';
+          saveText.textContent = 'Guardado';
+          saveBtn.classList.remove('bg-primary', 'text-on-primary');
+          saveBtn.classList.add('bg-on-tertiary-container', 'text-on-tertiary');
+        } else {
+          saveIcon.textContent = 'bookmark';
+          saveText.textContent = 'Guardar Look';
+          saveBtn.classList.remove('bg-on-tertiary-container', 'text-on-tertiary');
+          saveBtn.classList.add('bg-primary', 'text-on-primary');
+        }
+      });
+    }
+
+    const toast = document.getElementById('canvas-toast');
+    let toastTimer;
+    function showToast(msg) {
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2200);
+    }
+
+    document.querySelectorAll('.garment-item').forEach((item) => {
+      item.addEventListener('click', () => {
+        const name = item.getAttribute('data-garment');
+        showToast('Seleccionado: ' + name);
+      });
+    });
+
+    const aiBtn = document.getElementById('ai-complete-btn');
+    if (aiBtn) {
+      aiBtn.addEventListener('click', () => {
+        showToast('IA: Bolso tote camel sugerido ✨');
+      });
+    }
+
+    const tabs = document.querySelectorAll('.category-tab');
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        tabs.forEach((t) => {
+          t.classList.remove('bg-primary', 'text-on-primary');
+          t.classList.add('bg-surface-container', 'text-on-surface-variant');
+        });
+        tab.classList.remove('bg-surface-container', 'text-on-surface-variant');
+        tab.classList.add('bg-primary', 'text-on-primary');
+        showToast('Categoría: ' + tab.getAttribute('data-tab'));
+      });
+    });
+  })();
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_-1px_8px_rgba(0,0,0,0.04)]" data-active-classes="text-primary font-semibold"><div class="flex justify-around items-center h-20 px-space-sm"><a class="flex flex-col items-center justify-center gap-1 min-w-[48px] min-h-[48px] text-on-surface-variant hover:text-on-surface transition-colors" data-path="inicio" href="#"><span class="material-symbols-outlined text-[24px]">home</span><span class="font-label-sm text-label-sm">Inicio</span></a><a class="flex flex-col items-center justify-center gap-1 min-w-[48px] min-h-[48px] text-on-surface-variant hover:text-on-surface transition-colors" data-path="armario" href="#"><span class="material-symbols-outlined text-[24px]">checkroom</span><span class="font-label-sm text-label-sm">Armario</span></a><a aria-label="Añadir prenda" class="flex items-center justify-center -mt-6 w-14 h-14 rounded-full bg-primary text-on-primary shadow-[0_4px_12px_rgba(0,0,0,0.15)] hover:opacity-90 transition-opacity" data-path="nuevo-registro" href="#"><span class="material-symbols-outlined text-[28px]">add</span></a><a aria-current="page" class="flex flex-col items-center justify-center gap-1 min-w-[48px] min-h-[48px] transition-colors text-primary font-semibold" data-path="estudio" href="#"><span class="material-symbols-outlined text-[24px]">auto_awesome</span><span class="font-label-sm text-label-sm">Estudio</span></a><a class="flex flex-col items-center justify-center gap-1 min-w-[48px] min-h-[48px] text-on-surface-variant hover:text-on-surface transition-colors" data-path="analitica" href="#"><span class="material-symbols-outlined text-[24px]">bar_chart</span><span class="font-label-sm text-label-sm">Analítica</span></a></div></nav></body></html>
+
+<!-- 6. Probador Virtual IA -->
+<!DOCTYPE html>
+
+<html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-tertiary-fixed":"#002113","surface-container-low":"#f4f3f0","on-error-container":"#93000a","background":"#faf9f6","primary-fixed":"#e5e2e1","surface-variant":"#e3e2df","surface-tint":"#5f5e5e","outline":"#747878","inverse-on-surface":"#f2f1ee","primary-fixed-dim":"#c8c6c5","on-background":"#1a1c1a","on-primary-container":"#858383","secondary":"#4b41e1","on-primary-fixed-variant":"#474646","error-container":"#ffdad6","tertiary":"#000000","on-secondary-fixed-variant":"#3323cc","surface-container-lowest":"#ffffff","on-tertiary-container":"#009668","surface-dim":"#dbdad7","on-tertiary-fixed-variant":"#005236","on-primary-fixed":"#1c1b1b","on-error":"#ffffff","primary":"#000000","surface-container-high":"#e9e8e5","on-tertiary":"#ffffff","on-secondary":"#ffffff","surface":"#faf9f6","surface-container-highest":"#e3e2df","tertiary-fixed-dim":"#4edea3","surface-container":"#efeeeb","surface-bright":"#faf9f6","on-secondary-container":"#fffbff","inverse-surface":"#2f312f","secondary-fixed":"#e2dfff","secondary-fixed-dim":"#c3c0ff","inverse-primary":"#c8c6c5","outline-variant":"#c4c7c7","tertiary-fixed":"#6ffbbe","tertiary-container":"#002113","primary-container":"#1c1b1b","on-primary":"#ffffff","on-surface":"#1a1c1a","error":"#ba1a1a","on-surface-variant":"#444748","on-secondary-fixed":"#0f0069","secondary-container":"#645efb"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-sm":"0.5rem","space-lg":"1.5rem","space-xl":"2rem","space-md":"1rem","space-xs":"0.25rem","margin":"1.25rem","gutter":"0.75rem"},"fontFamily":{"body-lg":["Inter"],"label-lg":["Inter"],"title-md":["Inter"],"headline-sm":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"],"label-sm":["Inter"],"headline-md":["Plus Jakarta Sans"],"body-sm":["Inter"],"body-md":["Inter"],"label-md":["Inter"]},"fontSize":{"body-lg":["16px",{"lineHeight":"24px","letterSpacing":"0em","fontWeight":"400"}],"label-lg":["14px",{"lineHeight":"20px","letterSpacing":"0.01em","fontWeight":"600"}],"title-md":["16px",{"lineHeight":"22px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-sm":["18px",{"lineHeight":"24px","letterSpacing":"-0.015em","fontWeight":"600"}],"headline-lg":["28px",{"lineHeight":"34px","letterSpacing":"-0.025em","fontWeight":"700"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"600"}],"headline-md":["22px",{"lineHeight":"28px","letterSpacing":"-0.02em","fontWeight":"700"}],"body-sm":["12px",{"lineHeight":"16px","letterSpacing":"0.01em","fontWeight":"400"}],"body-md":["14px",{"lineHeight":"20px","letterSpacing":"0em","fontWeight":"400"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}]}}}}</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"><div class="h-16 px-margin flex items-center justify-between"><div class="flex items-center gap-space-sm"><button aria-label="Volver" class="w-11 h-11 -ml-2 flex items-center justify-center text-on-surface hover:opacity-70 transition-opacity" onclick="history.back()"><span class="material-symbols-outlined text-[22px]">arrow_back_ios_new</span></button><h1 class="font-headline-sm text-headline-sm text-on-surface">Probador Ia</h1></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="flex flex-col relative w-full px-margin pt-16 pb-safe bg-surface flex-1"><div class="flex flex-col w-full gap-space-md pb-space-lg">
+<!-- Top Header: Photo Selector & AI Quota Badge -->
+<div class="flex items-center justify-between gap-space-sm relative z-20">
+<div class="relative">
+<button aria-expanded="false" aria-haspopup="listbox" class="flex items-center gap-space-xs bg-surface-container-lowest text-on-surface px-space-sm py-2 rounded-xl shadow-sm active:scale-95 transition-transform" id="photoSelectorBtn" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">accessibility_new</span>
+<span class="font-label-md text-label-md truncate max-w-[175px]" id="selectedPhotoLabel">Mi Foto Cuerpo Entero (Foto 1)</span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">expand_more</span>
+</button>
+<!-- Dropdown Menu -->
+<div class="hidden absolute left-0 top-full mt-space-xs w-64 bg-surface-container-lowest rounded-xl shadow-md p-space-xs z-30" id="photoDropdown" role="listbox">
+<button class="photo-option w-full flex items-center justify-between px-space-sm py-2.5 rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md text-left" data-photo="Mi Foto Cuerpo Entero (Foto 1)" type="button">
+<span class="truncate">Mi Foto Cuerpo Entero (Foto 1)</span>
+<span class="material-symbols-outlined text-[16px] text-secondary">check</span>
+</button>
+<button class="photo-option w-full flex items-center justify-between px-space-sm py-2.5 rounded-lg hover:bg-surface-container-low text-on-surface-variant font-label-md text-label-md text-left mt-1" data-photo="Foto Estudio Luz Día (Foto 2)" type="button">
+<span class="truncate">Foto Estudio Luz Día (Foto 2)</span>
+</button>
+<button class="photo-option w-full flex items-center gap-space-xs px-space-sm py-2.5 rounded-lg hover:bg-surface-container-low text-secondary font-label-md text-label-md text-left mt-1" data-photo="Nueva Foto..." type="button">
+<span class="material-symbols-outlined text-[16px]">add_a_photo</span>
+<span>Subir nueva foto</span>
+</button>
+</div>
+</div>
+<!-- AI Try-On Quota Pill -->
+<div class="flex items-center gap-1 bg-secondary-fixed text-secondary px-space-sm py-1.5 rounded-full shrink-0">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+<span class="font-label-sm text-label-sm">4/5 pruebas IA hoy</span>
+</div>
+</div>
+<!-- Main Viewport: Antes / Después Split-Screen Studio -->
+<div class="relative w-full aspect-[3/4] rounded-xl overflow-hidden shadow-md bg-surface-container-low select-none">
+<!-- Right Layer (Después - Photorealistic AI Outfit) -->
+<img alt="Vista previa IA con gabardina beige y vestido lencero negro" class="absolute inset-0 w-full h-full object-cover object-top" data-alt="Editorial full-body fashion photograph of a woman standing in a sunlit minimalist studio with warm ivory walls, wearing a tailored beige trench coat layered over a sleek black silk slip dress, natural soft shadows, high-fashion lookbook aesthetic, crisp details, 8k photorealistic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDEYzU1NgahCy4tdYUeWwLcTjjx7BONqnpTAH4RNEVaJr4OsvIYcz8f7CLo12rd3tkDgOMTxeOhfNotDQzUH06vTFXfCTptTV2cauBMJEWJJa16QYsORKuS0d3Y2mmT9EE92c9hxv6pVVMmY9EhEo4jKphDUe8bWBjCDgbFAyol9bIxOeGHTyhMq4ORLEIE7H8xdJDmKvtq5BzaQPKFTtiG5A5sbQbBUYLDmw2n4IYW"/>
+<!-- Left Layer (Antes - Original Base Photo) -->
+<div class="absolute inset-0 w-full h-full overflow-hidden" id="beforeLayer" style="clip-path: inset(0 50% 0 0);">
+<img alt="Foto base original" class="absolute inset-0 w-full h-full object-cover object-top" data-alt="Original full-body studio reference photograph of the same woman standing in the exact same pose in a sunlit minimalist warm ivory room, wearing simple fitted neutral grey loungewear, soft natural daylight, clean editorial lookbook style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAqcxuQEy_lGYtCx6JMfyXNoZu8lWRwqCMO0zn26Ju9gfVt0QD96ESCKiDCcu2H_NzrQSqZ1rEs-aWAaQ3hwQjfyG2lnlebO5I-Y_W3p3KNQKtng7nhm5ogfK8Web7VBSX9T_6Fx6fka4H4fa74yECv82woj4fjuVPsgbNFL9q9VkaVhF__0lBmzVki6_op-H2y1-tXx-8rjgP9rQlfIu1TlTCiG0tf-do1RSM1nr-g"/>
+</div>
+<!-- Floating Antes / Después Labels -->
+<div class="absolute top-space-sm left-space-sm bg-surface/85 backdrop-blur-md text-on-surface px-space-sm py-1 rounded-full shadow-sm pointer-events-none">
+<span class="font-label-sm text-label-sm">Antes</span>
+</div>
+<div class="absolute top-space-sm right-space-sm bg-surface/85 backdrop-blur-md text-on-surface px-space-sm py-1 rounded-full shadow-sm pointer-events-none flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px] text-secondary" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+<span class="font-label-sm text-label-sm">Después</span>
+</div>
+<!-- Vertical Split-Screen Slider Divider & Handle -->
+<div class="absolute top-0 bottom-0 w-0.5 bg-surface-container-lowest shadow-md pointer-events-none" id="sliderDivider" style="left: 50%; transform: translateX(-50%);">
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-surface-container-lowest text-on-surface shadow-md flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">compare_arrows</span>
+</div>
+</div>
+<!-- Interactive Range Input Overlay -->
+<input aria-label="Deslizador Antes y Después" class="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize z-10 m-0" id="splitSlider" max="95" min="5" type="range" value="50"/>
+</div>
+<!-- Bottom Garment Rail -->
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<h2 class="font-title-md text-title-md text-on-surface">Prendas en este look</h2>
+<span class="font-label-md text-label-md text-on-surface-variant">2 piezas</span>
+</div>
+<div class="flex gap-gutter overflow-x-auto pb-1 -mx-margin px-margin">
+<!-- Card 1: Black Slip Dress -->
+<div class="flex items-center gap-space-sm bg-surface-container-lowest rounded-xl p-space-sm shadow-sm min-w-[235px] shrink-0">
+<div class="w-16 h-16 rounded-lg overflow-hidden bg-surface-container-low shrink-0">
+<img alt="Vestido lencero negro" class="w-full h-full object-cover" data-alt="Minimalist product flatlay of a sleek black silk midi slip dress on a warm ivory background, soft studio lighting, editorial fashion catalog." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAl_Cq1XLZ82GPiI0E8uRItzhsuW7IvFpdJ-K80ogNJ8UGv2mRzpVow2_eo_AJVEwnwjKjz8gbOQLWkZYbwH1bVM7waFfI5IcLLkI716DLCIR2uAA2V7ZM-UtBYOiOn9hKKdGRessDD08Mw0Q0YiRI8CgOKIty8l65oT3iy1o8Kod1ln0iDJ9T_5Uj2rpTk9aQF84IVlzRqMzcb-EzzvGIlUnRmJSelGxRyM_UZJV3r"/>
+</div>
+<div class="flex flex-col min-w-0 gap-1">
+<span class="font-label-lg text-label-lg text-on-surface truncate">Vestido lencero negro</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Seda · Talla S</span>
+<div class="inline-flex items-center gap-1 bg-tertiary-fixed text-on-tertiary-fixed-variant px-2 py-0.5 rounded-full w-fit mt-0.5">
+<span class="w-1.5 h-1.5 rounded-full bg-on-tertiary-container"></span>
+<span class="font-label-sm text-label-sm">Armario Principal</span>
+</div>
+</div>
+</div>
+<!-- Card 2: Beige Trench Coat -->
+<div class="flex items-center gap-space-sm bg-surface-container-lowest rounded-xl p-space-sm shadow-sm min-w-[235px] shrink-0">
+<div class="w-16 h-16 rounded-lg overflow-hidden bg-surface-container-low shrink-0">
+<img alt="Gabardina beige" class="w-full h-full object-cover" data-alt="Minimalist product photograph of a classic tailored beige cotton gabardine trench coat on a warm ivory background, soft studio lighting, editorial fashion catalog." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBa2WcrCLbz3y-nQJxqVFVCbYqsTzF-NbUdPSNOmRVknslG5Bag6FpSHSGNFGTk4kMAi72yBMkOYkgI1GjrVVSwSnWScK7ViC5lv3ZqAk4WbomnAwbxZpKa9RE6MGUrLp5637RbJYLzewKHz02cy8vw4Pab0YYdGPve5T_3XBvcF1-LH_GJ6JEz9fbS4PtUMaKDfSeNfDN5zFF74i05BQkwTtzGgmLHlpIc_2gHh8Bv"/>
+</div>
+<div class="flex flex-col min-w-0 gap-1">
+<span class="font-label-lg text-label-lg text-on-surface truncate">Gabardina beige</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Algodón · Talla M</span>
+<div class="inline-flex items-center gap-1 bg-surface-container-high text-on-surface-variant px-2 py-0.5 rounded-full w-fit mt-0.5">
+<span class="material-symbols-outlined text-[12px]">inventory_2</span>
+<span class="font-label-sm text-label-sm">Caja Temporada</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom CTA -->
+<button class="w-full h-12 bg-primary text-on-primary rounded-xl flex items-center justify-center gap-space-sm font-label-lg text-label-lg shadow-sm active:scale-[0.99] transition-transform" id="saveOutfitBtn" type="button">
+<span class="material-symbols-outlined text-[20px]">calendar_add_on</span>
+<span id="saveOutfitText">Guardar outfit en el calendario</span>
+</button>
+</div>
+<script>
+  (function () {
+    const slider = document.getElementById('splitSlider');
+    const beforeLayer = document.getElementById('beforeLayer');
+    const divider = document.getElementById('sliderDivider');
+
+    if (slider && beforeLayer && divider) {
+      slider.addEventListener('input', function (e) {
+        const val = e.target.value;
+        beforeLayer.style.clipPath = `inset(0 ${100 - val}% 0 0)`;
+        divider.style.left = `${val}%`;
+      });
+    }
+
+    const selectorBtn = document.getElementById('photoSelectorBtn');
+    const dropdown = document.getElementById('photoDropdown');
+    const selectedLabel = document.getElementById('selectedPhotoLabel');
+    const options = document.querySelectorAll('.photo-option');
+
+    if (selectorBtn && dropdown) {
+      selectorBtn.addEventListener('click', function () {
+        const isHidden = dropdown.classList.contains('hidden');
+        dropdown.classList.toggle('hidden', !isHidden);
+        selectorBtn.setAttribute('aria-expanded', String(isHidden));
+      });
+
+      options.forEach(function (opt) {
+        opt.addEventListener('click', function () {
+          const photoName = opt.getAttribute('data-photo');
+          if (photoName && photoName !== 'Nueva Foto...') {
+            selectedLabel.textContent = photoName;
+          }
+          dropdown.classList.add('hidden');
+          selectorBtn.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      document.addEventListener('click', function (e) {
+        if (!selectorBtn.contains(e.target) && !dropdown.contains(e.target)) {
+          dropdown.classList.add('hidden');
+          selectorBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+
+    const saveBtn = document.getElementById('saveOutfitBtn');
+    const saveText = document.getElementById('saveOutfitText');
+    if (saveBtn && saveText) {
+      saveBtn.addEventListener('click', function () {
+        saveText.textContent = '¡Outfit guardado en tu calendario!';
+        saveBtn.classList.remove('bg-primary', 'text-on-primary');
+        saveBtn.classList.add('bg-tertiary-container', 'text-on-tertiary');
+        setTimeout(function () {
+          saveText.textContent = 'Guardar outfit en el calendario';
+          saveBtn.classList.remove('bg-tertiary-container', 'text-on-tertiary');
+          saveBtn.classList.add('bg-primary', 'text-on-primary');
+        }, 2200);
+      });
+    }
+  })();
+</script></main></body></html>
+
+<!-- 4. Escáner IA y Carga Masiva -->
+<!DOCTYPE html>
+
+<html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-tertiary-fixed":"#002113","surface-container-low":"#f4f3f0","on-error-container":"#93000a","background":"#faf9f6","primary-fixed":"#e5e2e1","surface-variant":"#e3e2df","surface-tint":"#5f5e5e","outline":"#747878","inverse-on-surface":"#f2f1ee","primary-fixed-dim":"#c8c6c5","on-background":"#1a1c1a","on-primary-container":"#858383","secondary":"#4b41e1","on-primary-fixed-variant":"#474646","error-container":"#ffdad6","tertiary":"#000000","on-secondary-fixed-variant":"#3323cc","surface-container-lowest":"#ffffff","on-tertiary-container":"#009668","surface-dim":"#dbdad7","on-tertiary-fixed-variant":"#005236","on-primary-fixed":"#1c1b1b","on-error":"#ffffff","primary":"#000000","surface-container-high":"#e9e8e5","on-tertiary":"#ffffff","on-secondary":"#ffffff","surface":"#faf9f6","surface-container-highest":"#e3e2df","tertiary-fixed-dim":"#4edea3","surface-container":"#efeeeb","surface-bright":"#faf9f6","on-secondary-container":"#fffbff","inverse-surface":"#2f312f","secondary-fixed":"#e2dfff","secondary-fixed-dim":"#c3c0ff","inverse-primary":"#c8c6c5","outline-variant":"#c4c7c7","tertiary-fixed":"#6ffbbe","tertiary-container":"#002113","primary-container":"#1c1b1b","on-primary":"#ffffff","on-surface":"#1a1c1a","error":"#ba1a1a","on-surface-variant":"#444748","on-secondary-fixed":"#0f0069","secondary-container":"#645efb"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-sm":"0.5rem","space-lg":"1.5rem","space-xl":"2rem","space-md":"1rem","space-xs":"0.25rem","margin":"1.25rem","gutter":"0.75rem"},"fontFamily":{"body-lg":["Inter"],"label-lg":["Inter"],"title-md":["Inter"],"headline-sm":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"],"label-sm":["Inter"],"headline-md":["Plus Jakarta Sans"],"body-sm":["Inter"],"body-md":["Inter"],"label-md":["Inter"]},"fontSize":{"body-lg":["16px",{"lineHeight":"24px","letterSpacing":"0em","fontWeight":"400"}],"label-lg":["14px",{"lineHeight":"20px","letterSpacing":"0.01em","fontWeight":"600"}],"title-md":["16px",{"lineHeight":"22px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-sm":["18px",{"lineHeight":"24px","letterSpacing":"-0.015em","fontWeight":"600"}],"headline-lg":["28px",{"lineHeight":"34px","letterSpacing":"-0.025em","fontWeight":"700"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"600"}],"headline-md":["22px",{"lineHeight":"28px","letterSpacing":"-0.02em","fontWeight":"700"}],"body-sm":["12px",{"lineHeight":"16px","letterSpacing":"0.01em","fontWeight":"400"}],"body-md":["14px",{"lineHeight":"20px","letterSpacing":"0em","fontWeight":"400"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}]}}}}</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"><div class="h-16 px-margin flex items-center justify-between"><div class="flex items-center gap-space-sm"><button aria-label="Volver" class="w-11 h-11 -ml-2 flex items-center justify-center text-on-surface hover:opacity-70 transition-opacity" onclick="history.back()"><span class="material-symbols-outlined text-[22px]">arrow_back_ios_new</span></button><h1 class="font-headline-sm text-headline-sm text-on-surface">Nuevo Registro</h1></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="flex flex-col relative w-full px-margin pt-16 pb-safe bg-surface flex-1"><div class="flex flex-col w-full gap-space-md pb-space-lg">
+<!-- Upper Half: Live Camera Viewfinder -->
+<div class="relative w-full h-80 rounded-xl overflow-hidden bg-primary-container shadow-md">
+<img class="w-full h-full object-cover opacity-95" data-alt="Overhead editorial flat-lay photograph of a lush emerald green ribbed knit sweater neatly arranged on a warm ivory linen surface, soft natural morning daylight casting gentle shadows, crisp textile detail, minimalist fashion lookbook aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAApWetd5uVrvk_azVi17rKdAiIo46S3-0rNU52VNTBSljPa5HLK2MZ-lRMf11WmiOOAXbd7rQkhvuUo1jSuUPsJIxcjXYCvsKqj__1ESEq9NwDhA784m58mZl81CEK83zqlSwu_cVngChK-bmjvHyQbE2YD_B9aOfzfoEKHbvZX9ZTm-HzFdsfhJN5yZf8omIVj7Qn-Vd6l_7Aokff5jV7Lmtnf1OfnMIkFYqjN8KT"/>
+<!-- Subtle Dark Gradient Scrim for Readability -->
+<div class="absolute inset-0 bg-gradient-to-b from-primary/30 via-transparent to-primary/60 pointer-events-none"></div>
+<!-- Top Camera Status Bar -->
+<div class="absolute top-3 left-3 right-3 flex items-center justify-between">
+<div class="flex items-center gap-space-xs px-3 py-1.5 rounded-full bg-primary/70 backdrop-blur-md">
+<span class="w-2 h-2 rounded-full bg-tertiary-fixed-dim animate-pulse"></span>
+<span class="font-label-sm text-label-sm text-on-primary">Escáner IA activo</span>
+</div>
+<button aria-label="Alternar flash" class="w-9 h-9 rounded-full bg-primary/70 backdrop-blur-md flex items-center justify-center text-on-primary hover:bg-primary/90 transition-colors" id="flash-toggle" type="button">
+<span class="material-symbols-outlined text-[18px]">flash_auto</span>
+</button>
+</div>
+<!-- Crisp Dashed White Alignment Frame (SVG to avoid CSS border classes) -->
+<div class="absolute inset-x-10 top-12 bottom-24 pointer-events-none flex items-center justify-center">
+<svg class="w-full h-full" fill="none" viewbox="0 0 240 160" xmlns="http://www.w3.org/2000/svg">
+<rect height="156" rx="16" stroke="#FFFFFF" stroke-dasharray="6 6" stroke-opacity="0.9" stroke-width="1.75" width="236" x="2" y="2"></rect>
+</svg>
+<!-- Subtle Center Caption -->
+<div class="absolute -bottom-6 px-3 py-1 rounded-full bg-primary/75 backdrop-blur-md flex items-center gap-1.5">
+<span class="material-symbols-outlined text-tertiary-fixed-dim text-[14px]">auto_fix_high</span>
+<span class="font-label-sm text-label-sm text-on-primary whitespace-nowrap">Recortando fondo en tu dispositivo...</span>
+</div>
+</div>
+<!-- Live Processed Strip: Floating Horizontal Row -->
+<div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm overflow-x-auto py-1">
+<!-- Thumbnail 1: Emerald Knit Sweater (Active) -->
+<button class="strip-thumb relative w-14 h-14 rounded-xl bg-surface-container-lowest p-1 shadow-md flex-shrink-0 transition-transform active:scale-95" data-item="sweater" type="button">
+<img class="w-full h-full object-contain rounded-lg" data-alt="Clean isolated cutout of an emerald green knit crewneck sweater with background completely removed on a pure white studio backdrop, crisp edges, minimalist fashion catalog style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDe9hmFnhlVgJ6iujt7omMeQEYS2nKp8whxo47aX54jMOx2lLfF51t8BkuypLjCdCBxbUzFhBQKvy7TnZkj7mJSwtRzQP1wc_k2hyex5zA72FPKvPdWB-F2ynm8VBinyvjb6izLQ6lIwb4_VNEeT61T8Wn0MuvCH8iDQUoSzx67RV9cYD5zUlbZIFoVQo0buMaLtypOaGOHW_pprKF2SfG3dqS1SbTRl0ZczA5XWwEE"/>
+<span class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-on-tertiary-container text-on-tertiary flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[13px]" style="font-variation-settings: 'FILL' 1;">check</span>
+</span>
+</button>
+<!-- Thumbnail 2: Leather Boots -->
+<button class="strip-thumb relative w-14 h-14 rounded-xl bg-surface-container-lowest/90 p-1 shadow-md flex-shrink-0 opacity-85 hover:opacity-100 transition-all active:scale-95" data-item="boots" type="button">
+<img class="w-full h-full object-contain rounded-lg" data-alt="Clean isolated cutout of dark espresso brown Chelsea leather ankle boots with background completely removed on a pure white studio backdrop, editorial footwear photography" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCmyBNoN76hqSj0DT38Wj22DrIf5G9dEGbkn35NKdGhOT3xMEMc1NKBcQOhT9uP7VmyuHDquFqu7uuFJPfvJn4yv7KWXtOSbPGM1Qi-HtQF3PJWJza6aw_h10YxoQhdpRhUhYdg3b_O6GlObmzYCg_b3x5aQmkZBLszqCQDBNdRrvvSJa_eXQs6LRCH082MJyukAgDf1zn48YFQaPpyWrHVA0i2LYEz3OQ2rfKLZ8T9"/>
+<span class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-on-tertiary-container text-on-tertiary flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[13px]" style="font-variation-settings: 'FILL' 1;">check</span>
+</span>
+</button>
+<!-- Thumbnail 3: Wool Scarf -->
+<button class="strip-thumb relative w-14 h-14 rounded-xl bg-surface-container-lowest/90 p-1 shadow-md flex-shrink-0 opacity-85 hover:opacity-100 transition-all active:scale-95" data-item="scarf" type="button">
+<img class="w-full h-full object-contain rounded-lg" data-alt="Clean isolated cutout of a soft oatmeal beige cashmere fringe scarf folded neatly with background completely removed on a pure white studio backdrop, minimalist editorial style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBiVAADGu-wKXpIhsbweWLPxHX4FEj0qXzGpOZ6qtHc8Hh1MM1O45OXV1Qm2QSyHSqRFOZ4R58C0tnkyHjbOIYF3KSLBnSrowOw4YbHqOOkiP_3IJOH33718ClILxN_MlprqcqZeSFZTMTnS7P53XUbolcx0KpziDwcNQxjPSYa5_zLUcGuLLJNGjssFU7H96NuNjoe2ojw_TagLBYMl0-uJGV6xHxak8Shbl-Ivpgl"/>
+<span class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-on-tertiary-container text-on-tertiary flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[13px]" style="font-variation-settings: 'FILL' 1;">check</span>
+</span>
+</button>
+</div>
+<!-- Batch Counter Pill -->
+<div class="px-3 py-1.5 rounded-full bg-surface-container-lowest/95 shadow-sm flex items-center gap-1 flex-shrink-0">
+<span class="font-label-md text-label-md text-on-surface">3 listas</span>
+</div>
+</div>
+</div>
+<!-- Lower Half: Bottom Sheet Modal -->
+<div class="w-full bg-surface-container-lowest rounded-t-3xl rounded-b-xl p-space-md shadow-lg flex flex-col gap-space-md">
+<!-- Drag Handle -->
+<div class="w-10 h-1 rounded-full bg-surface-variant mx-auto"></div>
+<!-- AI Tag Pill & Category Row -->
+<div class="flex flex-col gap-space-sm">
+<div class="inline-flex items-center gap-1.5 self-start px-3 py-1.5 rounded-full bg-secondary-fixed text-on-secondary-fixed">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+<span class="font-label-sm text-label-sm" id="ai-tag-text">IA detectó: Algodón · Verde Esmeralda · Otoño</span>
+</div>
+<!-- Category Chip + Color Swatch -->
+<div class="flex items-center justify-between gap-space-sm pt-1">
+<div class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-surface-container-low text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">checkroom</span>
+<span class="font-label-md text-label-md" id="category-text">Prendas Superiores &gt; Jerséis</span>
+</div>
+<div class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-surface-container-low">
+<span class="w-4 h-4 rounded-full bg-on-tertiary-container shadow-sm" id="color-swatch"></span>
+<span class="font-label-md text-label-md text-on-surface" id="color-label">Esmeralda</span>
+</div>
+</div>
+</div>
+<!-- Form Fields: Physical Location & Purchase Price -->
+<div class="flex flex-col gap-space-sm">
+<!-- Physical Location Dropdown -->
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant px-1" for="location-select">Ubicación física</label>
+<div class="relative w-full">
+<select class="w-full h-12 pl-10 pr-10 rounded-xl bg-surface-container-low font-body-md text-body-md text-on-surface appearance-none focus:outline-none focus:bg-surface-container transition-colors" id="location-select">
+<option selected="" value="barra-a">Armario Principal - Barra A</option>
+<option value="barra-b">Armario Principal - Barra B</option>
+<option value="cajon-2">Cómoda - Cajón 2</option>
+<option value="zapatero">Recibidor - Zapatero</option>
+</select>
+<span class="material-symbols-outlined text-[18px] text-on-tertiary-container absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" style="font-variation-settings: 'FILL' 1;">location_on</span>
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">expand_more</span>
+</div>
+</div>
+<!-- Purchase Price Input -->
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant px-1" for="price-input">Precio de compra</label>
+<div class="relative w-full">
+<input class="w-full h-12 pl-10 pr-4 rounded-xl bg-surface-container-low font-body-md text-body-md text-on-surface focus:outline-none focus:bg-surface-container transition-colors" id="price-input" type="text" value="$45.00"/>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">sell</span>
+</div>
+</div>
+</div>
+<!-- Bottom CTA -->
+<button class="w-full h-12 rounded-xl bg-on-tertiary-container text-on-tertiary font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-md hover:opacity-95 active:scale-[0.99] transition-all mt-1" id="save-batch-btn" type="button">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">inventory_2</span>
+<span id="save-btn-label">Guardar 3 prendas en el armario</span>
+</button>
+</div>
+</div>
+<script>
+  (function () {
+    const items = {
+      sweater: {
+        ai: 'IA detect\u00f3: Algod\u00f3n \u00b7 Verde Esmeralda \u00b7 Oto\u00f1o',
+        category: 'Prendas Superiores > Jers\u00e9is',
+        colorLabel: 'Esmeralda',
+        swatchClass: 'bg-on-tertiary-container',
+        location: 'barra-a',
+        price: '$45.00'
+      },
+      boots: {
+        ai: 'IA detect\u00f3: Cuero \u00b7 Marr\u00f3n Espresso \u00b7 Invierno',
+        category: 'Calzado > Botines Chelsea',
+        colorLabel: 'Espresso',
+        swatchClass: 'bg-primary-container',
+        location: 'zapatero',
+        price: '$120.00'
+      },
+      scarf: {
+        ai: 'IA detect\u00f3: Cachemira \u00b7 Avena \u00b7 Invierno',
+        category: 'Accesorios > Bufandas',
+        colorLabel: 'Avena',
+        swatchClass: 'bg-surface-dim',
+        location: 'cajon-2',
+        price: '$38.00'
+      }
+    };
+
+    const thumbs = document.querySelectorAll('.strip-thumb');
+    const aiText = document.getElementById('ai-tag-text');
+    const catText = document.getElementById('category-text');
+    const colorLabel = document.getElementById('color-label');
+    const colorSwatch = document.getElementById('color-swatch');
+    const locSelect = document.getElementById('location-select');
+    const priceInput = document.getElementById('price-input');
+    const saveBtn = document.getElementById('save-batch-btn');
+    const saveLabel = document.getElementById('save-btn-label');
+
+    thumbs.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const key = btn.getAttribute('data-item');
+        const data = items[key];
+        if (!data) return;
+
+        thumbs.forEach(function (t) {
+          t.classList.add('opacity-85');
+          t.classList.remove('scale-105');
+        });
+        btn.classList.remove('opacity-85');
+        btn.classList.add('scale-105');
+
+        aiText.textContent = data.ai;
+        catText.textContent = data.category;
+        colorLabel.textContent = data.colorLabel;
+        colorSwatch.className = 'w-4 h-4 rounded-full shadow-sm ' + data.swatchClass;
+        locSelect.value = data.location;
+        priceInput.value = data.price;
+      });
+    });
+
+    if (saveBtn) {
+      saveBtn.addEventListener('click', function () {
+        saveLabel.textContent = '\u00a13 prendas guardadas!';
+        saveBtn.classList.add('bg-primary', 'text-on-primary');
+        saveBtn.classList.remove('bg-on-tertiary-container', 'text-on-tertiary');
+        setTimeout(function () {
+          saveLabel.textContent = 'Guardar 3 prendas en el armario';
+          saveBtn.classList.remove('bg-primary', 'text-on-primary');
+          saveBtn.classList.add('bg-on-tertiary-container', 'text-on-tertiary');
+        }, 2000);
+      });
+    }
+  })();
+</script></main></body></html>
+
+<!-- 7. Modo Maleta Inteligente -->
+<!DOCTYPE html>
+
+<html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-tertiary-fixed":"#002113","surface-container-low":"#f4f3f0","on-error-container":"#93000a","background":"#faf9f6","primary-fixed":"#e5e2e1","surface-variant":"#e3e2df","surface-tint":"#5f5e5e","outline":"#747878","inverse-on-surface":"#f2f1ee","primary-fixed-dim":"#c8c6c5","on-background":"#1a1c1a","on-primary-container":"#858383","secondary":"#4b41e1","on-primary-fixed-variant":"#474646","error-container":"#ffdad6","tertiary":"#000000","on-secondary-fixed-variant":"#3323cc","surface-container-lowest":"#ffffff","on-tertiary-container":"#009668","surface-dim":"#dbdad7","on-tertiary-fixed-variant":"#005236","on-primary-fixed":"#1c1b1b","on-error":"#ffffff","primary":"#000000","surface-container-high":"#e9e8e5","on-tertiary":"#ffffff","on-secondary":"#ffffff","surface":"#faf9f6","surface-container-highest":"#e3e2df","tertiary-fixed-dim":"#4edea3","surface-container":"#efeeeb","surface-bright":"#faf9f6","on-secondary-container":"#fffbff","inverse-surface":"#2f312f","secondary-fixed":"#e2dfff","secondary-fixed-dim":"#c3c0ff","inverse-primary":"#c8c6c5","outline-variant":"#c4c7c7","tertiary-fixed":"#6ffbbe","tertiary-container":"#002113","primary-container":"#1c1b1b","on-primary":"#ffffff","on-surface":"#1a1c1a","error":"#ba1a1a","on-surface-variant":"#444748","on-secondary-fixed":"#0f0069","secondary-container":"#645efb"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-sm":"0.5rem","space-lg":"1.5rem","space-xl":"2rem","space-md":"1rem","space-xs":"0.25rem","margin":"1.25rem","gutter":"0.75rem"},"fontFamily":{"body-lg":["Inter"],"label-lg":["Inter"],"title-md":["Inter"],"headline-sm":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"],"label-sm":["Inter"],"headline-md":["Plus Jakarta Sans"],"body-sm":["Inter"],"body-md":["Inter"],"label-md":["Inter"]},"fontSize":{"body-lg":["16px",{"lineHeight":"24px","letterSpacing":"0em","fontWeight":"400"}],"label-lg":["14px",{"lineHeight":"20px","letterSpacing":"0.01em","fontWeight":"600"}],"title-md":["16px",{"lineHeight":"22px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-sm":["18px",{"lineHeight":"24px","letterSpacing":"-0.015em","fontWeight":"600"}],"headline-lg":["28px",{"lineHeight":"34px","letterSpacing":"-0.025em","fontWeight":"700"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"600"}],"headline-md":["22px",{"lineHeight":"28px","letterSpacing":"-0.02em","fontWeight":"700"}],"body-sm":["12px",{"lineHeight":"16px","letterSpacing":"0.01em","fontWeight":"400"}],"body-md":["14px",{"lineHeight":"20px","letterSpacing":"0em","fontWeight":"400"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}]}}}}</script></head><body class="bg-surface font-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"><div class="h-16 px-margin flex items-center justify-between"><span class="font-headline-sm text-headline-sm tracking-tight text-on-surface">Analitica</span><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="flex flex-col relative w-full px-margin pt-16 pb-24 bg-surface flex-1"><div class="flex flex-col w-full gap-space-lg">
+<!-- Top Banner: Dark Editorial Travel Header -->
+<section class="w-full rounded-2xl bg-primary-container text-on-primary p-space-lg shadow-md flex flex-col gap-space-md relative overflow-hidden">
+<div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-secondary/20 blur-2xl pointer-events-none"></div>
+<div class="flex items-start justify-between gap-space-sm relative z-10">
+<div class="flex flex-col gap-space-xs min-w-0">
+<div class="flex items-center gap-space-xs text-on-primary-container">
+<span class="material-symbols-outlined text-[16px]">flight_takeoff</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider">Modo Maleta Inteligente</span>
+</div>
+<h2 class="font-headline-md text-headline-md text-on-primary leading-tight">Viaje a París · 4 días (12-15 Oct)</h2>
+</div>
+<div class="flex items-center gap-1.5 bg-surface-container-lowest/10 backdrop-blur-md px-3 py-1.5 rounded-full shrink-0">
+<span class="material-symbols-outlined text-[16px] text-tertiary-fixed">rainy</span>
+<span class="font-label-md text-label-md text-on-primary whitespace-nowrap">14°C · Lluvia</span>
+</div>
+</div>
+<!-- Progress Bar -->
+<div class="flex flex-col gap-space-xs relative z-10 pt-space-xs">
+<div class="flex items-center justify-between gap-space-sm">
+<span class="font-body-sm text-body-sm text-primary-fixed" id="packing-progress-text">7 de 10 prendas dentro de la maleta (70%)</span>
+<span class="font-label-sm text-label-sm text-tertiary-fixed" id="packing-progress-badge">70%</span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container-lowest/15 overflow-hidden">
+<div class="h-full rounded-full bg-tertiary-fixed transition-all duration-300 ease-out" id="packing-progress-bar" style="width: 70%;"></div>
+</div>
+</div>
+</section>
+<!-- Warning Alert Badge -->
+<section class="w-full rounded-xl bg-error-container text-on-error-container p-space-md shadow-sm flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-[22px] shrink-0 mt-0.5" style="font-variation-settings: 'FILL' 1;">warning</span>
+<div class="flex flex-col gap-0.5 min-w-0">
+<p class="font-label-lg text-label-lg text-on-error-container leading-snug">
+        ¡Atención! Tu ‘Blazer Azul’ está en ‘Tintorería’. Recógelo antes del 11 Oct.
+      </p>
+</div>
+</section>
+<!-- Middle Section: Daily Plan Carousel -->
+<section class="flex flex-col gap-space-sm w-full">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Planificación Diaria</h3>
+<span class="font-label-sm text-label-sm text-on-surface-variant">4 looks cápsula</span>
+</div>
+<div class="flex overflow-x-auto snap-x snap-mandatory gap-gutter pb-space-xs -mx-margin px-margin">
+<!-- Day 1 -->
+<article class="snap-start shrink-0 w-44 rounded-2xl bg-surface-container-lowest shadow-sm overflow-hidden flex flex-col">
+<div class="relative w-full h-52 bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Minimalist editorial fashion flatlay of a Parisian autumn travel outfit: crisp white cotton t-shirt, tailored black jeans, beige trench coat, and comfortable white leather sneakers on a warm ivory linen surface, soft natural morning light." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCYvpjFuAJQQT9mG3hzZt75S7UxC5PFK8PtjDgD5V8xeZF7o2kQ-UI63IelclUHj63l0LDE8HejPXE10772WhTW-LVF-OuB22hsjm3Nkh_ajGG8kvIQfNwt7PAX9wyYVhjOtCteZZID5Qf8B2wPopffVojC7fsqPMg_u2BcfVqnS4AW_NbxTziwXXFBykrf_fwoc2_FaMvSOXvR5PV6y4vbJowccn_Um0AD6iDSuxDv"/>
+<span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-primary/85 backdrop-blur-md text-on-primary font-label-sm text-label-sm">
+            Día 1: Llegada
+          </span>
+</div>
+<div class="p-space-sm flex flex-col gap-0.5">
+<span class="font-label-md text-label-md text-on-surface truncate">Trench + Vaqueros</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">3 prendas · Cómodo</span>
+</div>
+</article>
+<!-- Day 2 -->
+<article class="snap-start shrink-0 w-44 rounded-2xl bg-surface-container-lowest shadow-sm overflow-hidden flex flex-col">
+<div class="relative w-full h-52 bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Chic Parisian museum and dinner capsule outfit flatlay: navy tailored wool blazer, fine cream cashmere knit, pleated charcoal trousers, and black leather ankle boots on a warm ivory editorial background, soft diffused studio lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC4mKZVVDq7ajOAMPNy0nRXXjH9TQ3cXjs9VE69UJotZCUfcp35z35Xj9asD8DHFmJsDDO01Di61Mlz-tDzexILbPys3eoxtb5PgWPBAF3EgZ_vVh3y1c-NulAFxPkgTLUW6vzocqYaf2tCD63go4Y6w4W28tQwhOeuo8jboeMokZuOmHB8W8HWa6EOi1zdanehKcpaHppsgGm9jiFD9lYSxcF647OyEqgwWi55holD"/>
+<span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-primary/85 backdrop-blur-md text-on-primary font-label-sm text-label-sm">
+            Día 2: Museo y Cena
+          </span>
+</div>
+<div class="p-space-sm flex flex-col gap-0.5">
+<span class="font-label-md text-label-md text-on-surface truncate">Blazer Azul + Botines</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">4 prendas · Elegante</span>
+</div>
+</article>
+<!-- Day 3 -->
+<article class="snap-start shrink-0 w-44 rounded-2xl bg-surface-container-lowest shadow-sm overflow-hidden flex flex-col">
+<div class="relative w-full h-52 bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Autumn Parisian street style capsule flatlay: camel wool overcoat, striped Breton knit sweater, black denim, and compact leather crossbody bag on a warm ivory surface, soft overcast daylight." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBt2LMiwFrcj5kdB0bVE7iioXTvXOv2z6qKnbI2ZhnmBCsEwHg28BxneCKjPHFoX_2B2zMGtv-CMJjemR1uPS80OgSW05DxV33auf2vViXMPYgUKRHv-dv5dqP8X7YqG2BsfVtpE_uRL_JEBJR90hVFeDM8OaoUNkswrnHrlkDKRlPLe0bnTmQ5RRnWJFwP9yiT0X6Kf53L3ujZPb0aaYWN0LCD1QnfgIXQw_SpeRzA"/>
+<span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-primary/85 backdrop-blur-md text-on-primary font-label-sm text-label-sm">
+            Día 3: Le Marais
+          </span>
+</div>
+<div class="p-space-sm flex flex-col gap-0.5">
+<span class="font-label-md text-label-md text-on-surface truncate">Abrigo Lana + Jersey</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">3 prendas · Abrigo</span>
+</div>
+</article>
+<!-- Day 4 -->
+<article class="snap-start shrink-0 w-44 rounded-2xl bg-surface-container-lowest shadow-sm overflow-hidden flex flex-col">
+<div class="relative w-full h-52 bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Effortless return travel outfit flatlay: soft grey merino cardigan, white cotton tee, relaxed black trousers, and leather loafers on a warm ivory editorial background, clean minimal aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAQdqO256HMQTF9_12r-lJL63EMQkR8RywKzO6UwyyU9iRwYS-YRgxUXuNglAmOTFYS6F3mRZzpu6cOkVK4EQx3BC0RjKBD0Kn-mKGH4qKcC22j85g2AS9-z3EULvGf9dhBsGjdcZOU9F7LYYSuBs0jlzRNVT7S_ITmIiVx4czoEFMcMg1fQ2PP6gnKEI188gu8vwt2lbEUgBSCpHbZNXR0p4qDToeYl8ocNRx8vYGu"/>
+<span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-primary/85 backdrop-blur-md text-on-primary font-label-sm text-label-sm">
+            Día 4: Regreso
+          </span>
+</div>
+<div class="p-space-sm flex flex-col gap-0.5">
+<span class="font-label-md text-label-md text-on-surface truncate">Cárdigan + Mocasines</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">3 prendas · Ligero</span>
+</div>
+</article>
+</div>
+</section>
+<!-- Main Section: Checklist grouped by Home Geolocation -->
+<section class="flex flex-col gap-space-md w-full">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Checklist por Ubicación</h3>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Toca para marcar</span>
+</div>
+<!-- Accordion 1: Armario Principal -->
+<div class="rounded-2xl bg-surface-container-lowest shadow-sm overflow-hidden flex flex-col">
+<button class="accordion-toggle w-full p-space-md flex items-center justify-between gap-space-sm text-left bg-surface-container-lowest hover:bg-surface-container-low transition-colors" data-target="acc-armario" type="button">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="material-symbols-outlined text-[20px] text-on-tertiary-container shrink-0">door_sliding</span>
+<span class="font-title-md text-title-md text-on-surface truncate">Extraer de Armario Principal</span>
+</div>
+<div class="flex items-center gap-space-xs shrink-0">
+<span class="px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm">6 ítems</span>
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant transition-transform duration-200 rotate-180 accordion-chevron">expand_more</span>
+</div>
+</button>
+<div class="flex flex-col px-space-md pb-space-md gap-space-xs" id="acc-armario">
+<label class="packing-item flex items-center justify-between gap-space-sm py-2.5 px-3 rounded-xl bg-surface-container-low cursor-pointer transition-colors">
+<div class="flex items-center gap-space-sm min-w-0">
+<input checked="" class="packing-checkbox w-5 h-5 rounded accent-primary cursor-pointer shrink-0" type="checkbox"/>
+<span class="packing-label font-body-md text-body-md text-on-surface-variant line-through truncate">Camiseta Blanca</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-tertiary-container shrink-0">En maleta</span>
+</label>
+<label class="packing-item flex items-center justify-between gap-space-sm py-2.5 px-3 rounded-xl bg-surface-container-low cursor-pointer transition-colors">
+<div class="flex items-center gap-space-sm min-w-0">
+<input checked="" class="packing-checkbox w-5 h-5 rounded accent-primary cursor-pointer shrink-0" type="checkbox"/>
+<span class="packing-label font-body-md text-body-md text-on-surface-variant line-through truncate">Vaqueros Negros</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-tertiary-container shrink-0">En maleta</span>
+</label>
+<label class="packing-item flex items-center justify-between gap-space-sm py-2.5 px-3 rounded-xl bg-surface-container-low cursor-pointer transition-colors">
+<div class="flex items-center gap-space-sm min-w-0">
+<input checked="" class="packing-checkbox w-5 h-5 rounded accent-primary cursor-pointer shrink-0" type="checkbox"/>
+<span class="packing-label font-body-md text-body-md text-on-surface-variant line-through truncate">Gabardina Beige</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-tertiary-container shrink-0">En maleta</span>
+</label>
+<label class="packing-item flex items-center justify-between gap-space-sm py-2.5 px-3 rounded-xl bg-surface-container-low cursor-pointer transition-colors">
+<div class="flex items-center gap-space-sm min-w-0">
+<input checked="" class="packing-checkbox w-5 h-5 rounded accent-primary cursor-pointer shrink-0" type="checkbox"/>
+<span class="packing-label font-body-md text-body-md text-on-surface-variant line-through truncate">Jersey Rayas Breton</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-tertiary-container shrink-0">En maleta</span>
+</label>
+<label class="packing-item flex items-center justify-between gap-space-sm py-2.5 px-3 rounded-xl bg-surface-container-low cursor-pointer transition-colors">
+<div class="flex items-center gap-space-sm min-w-0">
+<input checked="" class="packing-checkbox w-5 h-5 rounded accent-primary cursor-pointer shrink-0" type="checkbox"/>
+<span class="packing-label font-body-md text-body-md text-on-surface-variant line-through truncate">Zapatillas Piel Blancas</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-tertiary-container shrink-0">En maleta</span>
+</label>
+<label class="packing-item flex items-center justify-between gap-space-sm py-2.5 px-3 rounded-xl bg-surface-container-low cursor-pointer transition-colors">
+<div class="flex items-center gap-space-sm min-w-0">
+<input checked="" class="packing-checkbox w-5 h-5 rounded accent-primary cursor-pointer shrink-0" type="checkbox"/>
+<span class="packing-label font-body-md text-body-md text-on-surface-variant line-through truncate">Botines Chelsea Negros</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-tertiary-container shrink-0">En maleta</span>
+</label>
+</div>
+</div>
+<!-- Accordion 2: Caja Temporada - Trastero -->
+<div class="rounded-2xl bg-surface-container-lowest shadow-sm overflow-hidden flex flex-col">
+<button class="accordion-toggle w-full p-space-md flex items-center justify-between gap-space-sm text-left bg-surface-container-lowest hover:bg-surface-container-low transition-colors" data-target="acc-trastero" type="button">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="material-symbols-outlined text-[20px] text-secondary shrink-0">inventory_2</span>
+<span class="font-title-md text-title-md text-on-surface truncate">Extraer de Caja Temporada - Trastero</span>
+</div>
+<div class="flex items-center gap-space-xs shrink-0">
+<span class="px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm">2 ítems</span>
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant transition-transform duration-200 rotate-180 accordion-chevron">expand_more</span>
+</div>
+</button>
+<div class="flex flex-col px-space-md pb-space-md gap-space-xs" id="acc-trastero">
+<label class="packing-item flex items-center justify-between gap-space-sm py-2.5 px-3 rounded-xl bg-surface-container-low cursor-pointer transition-colors">
+<div class="flex items-center gap-space-sm min-w-0">
+<input class="packing-checkbox w-5 h-5 rounded accent-primary cursor-pointer shrink-0" type="checkbox"/>
+<span class="packing-label font-body-md text-body-md text-on-surface truncate">Abrigo de Lana</span>
+</div>
+<span class="packing-status font-label-sm text-label-sm text-on-surface-variant shrink-0">Pendiente</span>
+</label>
+<label class="packing-item flex items-center justify-between gap-space-sm py-2.5 px-3 rounded-xl bg-surface-container-low cursor-pointer transition-colors">
+<div class="flex items-center gap-space-sm min-w-0">
+<input checked="" class="packing-checkbox w-5 h-5 rounded accent-primary cursor-pointer shrink-0" type="checkbox"/>
+<span class="packing-label font-body-md text-body-md text-on-surface-variant line-through truncate">Bufanda de Cashmere</span>
+</div>
+<span class="packing-status font-label-sm text-label-sm text-on-tertiary-container shrink-0">En maleta</span>
+</label>
+</div>
+</div>
+</section>
+</div>
+<script>
+  (function () {
+    const checkboxes = document.querySelectorAll('.packing-checkbox');
+    const progressText = document.getElementById('packing-progress-text');
+    const progressBadge = document.getElementById('packing-progress-badge');
+    const progressBar = document.getElementById('packing-progress-bar');
+    const totalBase = 10;
+
+    function updateProgress() {
+      const checkedCount = document.querySelectorAll('.packing-checkbox:checked').length;
+      const pct = Math.round((checkedCount / totalBase) * 100);
+      progressText.textContent = `${checkedCount} de ${totalBase} prendas dentro de la maleta (${pct}%)`;
+      progressBadge.textContent = `${pct}%`;
+      progressBar.style.width = `${pct}%`;
+    }
+
+    checkboxes.forEach((cb) => {
+      cb.addEventListener('change', (e) => {
+        const row = e.target.closest('.packing-item');
+        const label = row.querySelector('.packing-label');
+        const status = row.querySelector('.packing-status') || row.querySelector('span:last-child');
+        if (e.target.checked) {
+          label.classList.add('line-through', 'text-on-surface-variant');
+          label.classList.remove('text-on-surface');
+          if (status) {
+            status.textContent = 'En maleta';
+            status.classList.add('text-on-tertiary-container');
+            status.classList.remove('text-on-surface-variant');
+          }
+        } else {
+          label.classList.remove('line-through', 'text-on-surface-variant');
+          label.classList.add('text-on-surface');
+          if (status) {
+            status.textContent = 'Pendiente';
+            status.classList.remove('text-on-tertiary-container');
+            status.classList.add('text-on-surface-variant');
+          }
+        }
+        updateProgress();
+      });
+    });
+
+    document.querySelectorAll('.accordion-toggle').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-target');
+        const content = document.getElementById(targetId);
+        const chevron = btn.querySelector('.accordion-chevron');
+        const isHidden = content.classList.contains('hidden');
+        if (isHidden) {
+          content.classList.remove('hidden');
+          chevron.classList.add('rotate-180');
+        } else {
+          content.classList.add('hidden');
+          chevron.classList.remove('rotate-180');
+        }
+      });
+    });
+  })();
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_-1px_8px_rgba(0,0,0,0.04)]" data-active-classes="text-primary font-semibold"><div class="flex justify-around items-center h-20 px-space-sm"><a class="flex flex-col items-center justify-center gap-1 min-w-[48px] min-h-[48px] text-on-surface-variant hover:text-on-surface transition-colors" data-path="inicio" href="#"><span class="material-symbols-outlined text-[24px]">home</span><span class="font-label-sm text-label-sm">Inicio</span></a><a class="flex flex-col items-center justify-center gap-1 min-w-[48px] min-h-[48px] text-on-surface-variant hover:text-on-surface transition-colors" data-path="armario" href="#"><span class="material-symbols-outlined text-[24px]">checkroom</span><span class="font-label-sm text-label-sm">Armario</span></a><a aria-label="Añadir prenda" class="flex items-center justify-center -mt-6 w-14 h-14 rounded-full bg-primary text-on-primary shadow-[0_4px_12px_rgba(0,0,0,0.15)] hover:opacity-90 transition-opacity" data-path="nuevo-registro" href="#"><span class="material-symbols-outlined text-[28px]">add</span></a><a class="flex flex-col items-center justify-center gap-1 min-w-[48px] min-h-[48px] text-on-surface-variant hover:text-on-surface transition-colors" data-path="estudio" href="#"><span class="material-symbols-outlined text-[24px]">auto_awesome</span><span class="font-label-sm text-label-sm">Estudio</span></a><a aria-current="page" class="flex flex-col items-center justify-center gap-1 min-w-[48px] min-h-[48px] transition-colors text-primary font-semibold" data-path="analitica" href="#"><span class="material-symbols-outlined text-[24px]">bar_chart</span><span class="font-label-sm text-label-sm">Analítica</span></a></div></nav></body></html>
+
+<!-- 9. Perfil, Avatares y Sincronización -->
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"><meta content="mobile_tab" name="shell-type"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-tertiary-fixed":"#002113","surface-container-low":"#f4f3f0","on-error-container":"#93000a","background":"#faf9f6","primary-fixed":"#e5e2e1","surface-variant":"#e3e2df","surface-tint":"#5f5e5e","outline":"#747878","inverse-on-surface":"#f2f1ee","primary-fixed-dim":"#c8c6c5","on-background":"#1a1c1a","on-primary-container":"#858383","secondary":"#4b41e1","on-primary-fixed-variant":"#474646","error-container":"#ffdad6","tertiary":"#000000","on-secondary-fixed-variant":"#3323cc","surface-container-lowest":"#ffffff","on-tertiary-container":"#009668","surface-dim":"#dbdad7","on-tertiary-fixed-variant":"#005236","on-primary-fixed":"#1c1b1b","on-error":"#ffffff","primary":"#000000","surface-container-high":"#e9e8e5","on-tertiary":"#ffffff","on-secondary":"#ffffff","surface":"#faf9f6","surface-container-highest":"#e3e2df","tertiary-fixed-dim":"#4edea3","surface-container":"#efeeeb","surface-bright":"#faf9f6","on-secondary-container":"#fffbff","inverse-surface":"#2f312f","secondary-fixed":"#e2dfff","secondary-fixed-dim":"#c3c0ff","inverse-primary":"#c8c6c5","outline-variant":"#c4c7c7","tertiary-fixed":"#6ffbbe","tertiary-container":"#002113","primary-container":"#1c1b1b","on-primary":"#ffffff","on-surface":"#1a1c1a","error":"#ba1a1a","on-surface-variant":"#444748","on-secondary-fixed":"#0f0069","secondary-container":"#645efb"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-sm":"0.5rem","space-lg":"1.5rem","space-xl":"2rem","space-md":"1rem","space-xs":"0.25rem","margin":"1.25rem","gutter":"0.75rem"},"fontFamily":{"body-lg":["Inter"],"label-lg":["Inter"],"title-md":["Inter"],"headline-sm":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"],"label-sm":["Inter"],"headline-md":["Plus Jakarta Sans"],"body-sm":["Inter"],"body-md":["Inter"],"label-md":["Inter"]},"fontSize":{"body-lg":["16px",{"lineHeight":"24px","letterSpacing":"0em","fontWeight":"400"}],"label-lg":["14px",{"lineHeight":"20px","letterSpacing":"0.01em","fontWeight":"600"}],"title-md":["16px",{"lineHeight":"22px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-sm":["18px",{"lineHeight":"24px","letterSpacing":"-0.015em","fontWeight":"600"}],"headline-lg":["28px",{"lineHeight":"34px","letterSpacing":"-0.025em","fontWeight":"700"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"600"}],"headline-md":["22px",{"lineHeight":"28px","letterSpacing":"-0.02em","fontWeight":"700"}],"body-sm":["12px",{"lineHeight":"16px","letterSpacing":"0.01em","fontWeight":"400"}],"body-md":["14px",{"lineHeight":"20px","letterSpacing":"0em","fontWeight":"400"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}]}}}}</script></head><body class="bg-surface font-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"><div class="h-16 px-margin flex items-center justify-between"><span class="font-headline-sm text-headline-sm tracking-tight text-on-surface">Analitica</span><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="flex flex-col relative w-full px-margin pt-16 pb-24 bg-surface flex-1"><div class="flex flex-col w-full gap-space-lg pb-space-md">
+<section class="bg-surface-container-lowest rounded-2xl p-space-md shadow-sm flex flex-col items-center text-center gap-3">
+<div class="relative">
+<img class="w-20 h-20 rounded-full object-cover shadow-sm" data-alt="Editorial close-up portrait of a stylish young woman named Elena Rostova with natural warm lighting, soft ivory background, wearing a minimalist cream cashmere turtleneck, calm confident expression, high-fashion lookbook photography style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBUJxzZMTg_vQADynDd6aU2l4IV7OYYM0Y-fCKFvQp7lTtHNbFeUrpzn7-6SzsTDAbhkTCQa8aWZTSc-MNSesK9ppLQ-JkJb0pNMs4fe4u6kQdqumjgqCNhNdNNzWmW-QldCLbYembfAlzaROU1KUxccT3ZVLsNCFeDMpbhwFi4SSb2XWoZl5XkLiBxV-KXQMsJM_y0M0G-t0pHpjIHq8KbbnlVIJ9FxY0AKbxpe8fT">
+<span class="absolute bottom-0 right-0 w-6 h-6 rounded-full bg-surface-container-lowest flex items-center justify-center shadow-sm">
+<span class="w-3 h-3 rounded-full bg-on-tertiary-container"></span>
+</span>
+</div>
+<div class="flex flex-col items-center gap-2">
+<h2 class="font-headline-md text-headline-md text-on-surface">Elena Rostova</h2>
+<button class="rounded-full bg-tertiary-fixed/50 text-on-tertiary-fixed-variant px-3 py-1.5 inline-flex items-center gap-1.5 font-label-sm text-label-sm transition-transform active:scale-95" id="sync-badge" type="button">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">cloud_done</span>
+<span id="sync-text">Sincronizado con la nube · Hace 2 min</span>
+</button>
+</div>
+</section>
+<section class="flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Mis Fotos para Probador IA</h3>
+<span class="rounded-full bg-surface-container text-on-surface-variant px-2.5 py-0.5 font-label-sm text-label-sm">2 activas</span>
+</div>
+<div class="grid grid-cols-3 gap-gutter" id="vton-gallery">
+<button class="vton-card relative aspect-[3/4] rounded-xl overflow-hidden bg-surface-container-lowest shadow-md text-left transition-transform active:scale-95" data-vton-card="1" type="button">
+<img class="w-full h-full object-cover" data-alt="Full-body studio fashion photo of a woman standing in a relaxed neutral pose against a warm ivory studio backdrop, wearing simple fitted beige loungewear for virtual try-on AI modeling, soft natural daylight, editorial minimalism" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCyMyiUhpIKfR-et5QOVAxoATu6QmTZk--euLw7JUB1b8824HMvR4R4_5TGAqZ-p_jtFn0JBKk20YDaQxTCrCurNQUNjIRiNYdqElMMpcZWh-JRJlpk4t2gTnlUaXj6ISdRtS7olXI5k52cr7RV25XPlN9IQkj6A1d6eYY0bsMSX620r59djalHR0zFfplSxkcF30hPnVKb4KL4Q8E_5syS751_2g_Rs36KVCuDVkSJ">
+<div class="vton-badge absolute bottom-2 left-2 right-2 rounded-full bg-primary text-on-primary px-2 py-1 flex items-center justify-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-[13px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="font-label-sm text-label-sm truncate">Seleccionada</span>
+</div>
+</button>
+<button class="vton-card relative aspect-[3/4] rounded-xl overflow-hidden bg-surface-container-lowest shadow-sm text-left transition-transform active:scale-95" data-vton-card="2" type="button">
+<img class="w-full h-full object-cover" data-alt="Full-body fashion lookbook photo of a woman in a straight-on pose against a clean warm off-white wall, wearing a minimalist black ribbed tank top and tailored trousers for AI virtual fitting, crisp studio lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB8ctTSyJU_tUjOKeTS--y4g1k8RTMKjXZeAI7umesCg0G9j75Nq2hv0SurqbwJRGDmai8yQPunCLGYiOPC5DBH6NOpHgH4rMSPY4GoTFGGEMkZqCy0Th2QdHvIrieBVAS4FL1nyTzp02toEqvFYXrEgx_4gXScn3ud9fCKfEKmkIgbATCGqE7ET-NUsl6dt247TWAWF3GNorhjVXARm27QapquCWJTPQC5cDLS1etx">
+<div class="vton-badge hidden absolute bottom-2 left-2 right-2 rounded-full bg-primary text-on-primary px-2 py-1 flex items-center justify-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-[13px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="font-label-sm text-label-sm truncate">Seleccionada</span>
+</div>
+</button>
+<button class="aspect-[3/4] rounded-xl bg-surface-container-low flex flex-col items-center justify-center gap-2 p-2 text-center hover:bg-surface-container transition-colors active:scale-95" id="add-vton-btn" type="button">
+<span class="w-10 h-10 rounded-full bg-surface-container-lowest text-secondary flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[20px]">add_a_photo</span>
+</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant leading-tight">+ Añadir nueva foto</span>
+</button>
+</div>
+</section>
+<section class="bg-surface-container-lowest rounded-2xl p-space-md shadow-sm flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<h3 class="font-title-md text-title-md text-on-surface">Zonas Físicas del Hogar</h3>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Sincronización</span>
+</div>
+<div class="flex flex-col gap-2" id="zones-list">
+<div class="bg-surface-container-low rounded-xl p-3 flex items-center justify-between gap-2">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="w-8 h-8 rounded-full bg-surface-container-lowest text-on-tertiary-container flex items-center justify-center shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">location_on</span>
+</span>
+<div class="flex flex-col min-w-0">
+<span class="font-body-md text-body-md text-on-surface truncate">Armario Principal - Barra A y B</span>
+<span class="font-label-sm text-label-sm text-on-tertiary-container">Por defecto</span>
+</div>
+</div>
+<button aria-label="Editar zona" class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors shrink-0" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</div>
+<div class="bg-surface-container-low rounded-xl p-3 flex items-center justify-between gap-2">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="w-8 h-8 rounded-full bg-surface-container-lowest text-on-surface-variant flex items-center justify-center shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[18px]">location_on</span>
+</span>
+<span class="font-body-md text-body-md text-on-surface truncate">Caja Temporada 1 - Trastero</span>
+</div>
+<button aria-label="Editar zona" class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors shrink-0" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</div>
+<div class="bg-surface-container-low rounded-xl p-3 flex items-center justify-between gap-2">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="w-8 h-8 rounded-full bg-surface-container-lowest text-on-surface-variant flex items-center justify-center shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[18px]">location_on</span>
+</span>
+<span class="font-body-md text-body-md text-on-surface truncate">Cesta de Lavandería</span>
+</div>
+<button aria-label="Editar zona" class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors shrink-0" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</div>
+</div>
+<div class="hidden flex items-center gap-2 pt-1" id="new-zone-form">
+<input class="flex-1 min-w-0 bg-surface-container-low rounded-xl px-3 h-11 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none" id="new-zone-input" placeholder="Ej. Vestidor - Cajón 2" type="text">
+<button class="bg-primary text-on-primary rounded-xl px-4 h-11 font-label-lg text-label-lg shrink-0" id="save-zone-btn" type="button">
+        Guardar
+      </button>
+</div>
+<button class="self-start inline-flex items-center gap-1.5 text-secondary font-label-lg text-label-lg pt-1 hover:opacity-80 transition-opacity" id="add-zone-toggle" type="button">
+<span>+ Añadir zona personalizada</span>
+</button>
+</section>
+<section class="bg-surface-container-lowest rounded-2xl p-space-xs shadow-sm flex flex-col gap-1">
+<button class="w-full rounded-xl px-3 py-3.5 flex items-center justify-between hover:bg-surface-container-low transition-colors text-left" type="button">
+<div class="flex items-center gap-3 min-w-0">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant">storage</span>
+<span class="font-body-md text-body-md text-on-surface truncate">Datos Offline y Caché</span>
+</div>
+<div class="flex items-center gap-1.5 shrink-0">
+<span class="font-label-sm text-label-sm text-on-surface-variant">124 MB</span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">chevron_right</span>
+</div>
+</button>
+<button class="w-full rounded-xl px-3 py-3.5 flex items-center justify-between hover:bg-surface-container-low transition-colors text-left" type="button">
+<div class="flex items-center gap-3 min-w-0">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant">download</span>
+<span class="font-body-md text-body-md text-on-surface truncate">Exportar Inventario (CSV/JSON)</span>
+</div>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0">chevron_right</span>
+</button>
+<button class="w-full rounded-xl px-3 py-3.5 flex items-center justify-between hover:bg-surface-container-low transition-colors text-left" type="button">
+<div class="flex items-center gap-3 min-w-0">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant">shield</span>
+<span class="font-body-md text-body-md text-on-surface truncate">Política de Privacidad</span>
+</div>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0">chevron_right</span>
+</button>
+<button id="language-setting-btn" class="w-full rounded-xl px-3 py-3.5 flex items-center justify-between hover:bg-surface-container-low transition-colors text-left" type="button"><div class="flex items-center gap-3 min-w-0"><span class="material-symbols-outlined text-[20px] text-on-surface-variant">language</span><span class="font-body-md text-body-md text-on-surface truncate">Idioma / Language</span></div><div class="flex items-center gap-1.5 shrink-0"><span id="selected-language-label" class="font-label-sm text-label-sm text-on-surface-variant">Español (ES)</span><span class="material-symbols-outlined text-[18px] text-on-surface-variant">chevron_right</span></div></button></section>
+</div>
+<script>
+  (function () {
+    const syncBadge = document.getElementById('sync-badge');
+    const syncText = document.getElementById('sync-text');
+    if (syncBadge && syncText) {
+      syncBadge.addEventListener('click', function () {
+        syncText.textContent = 'Sincronizando...';
+        setTimeout(function () {
+          syncText.textContent = 'Sincronizado con la nube · Ahora';
+        }, 900);
+      });
+    }
+
+    const vtonCards = document.querySelectorAll('.vton-card');
+    vtonCards.forEach(function (card) {
+      card.addEventListener('click', function () {
+        vtonCards.forEach(function (c) {
+          c.classList.remove('shadow-md');
+          c.classList.add('shadow-sm');
+          const badge = c.querySelector('.vton-badge');
+          if (badge) badge.classList.add('hidden');
+        });
+        card.classList.remove('shadow-sm');
+        card.classList.add('shadow-md');
+        const activeBadge = card.querySelector('.vton-badge');
+        if (activeBadge) activeBadge.classList.remove('hidden');
+      });
+    });
+
+    const addZoneToggle = document.getElementById('add-zone-toggle');
+    const newZoneForm = document.getElementById('new-zone-form');
+    const newZoneInput = document.getElementById('new-zone-input');
+    const saveZoneBtn = document.getElementById('save-zone-btn');
+    const zonesList = document.getElementById('zones-list');
+
+    if (addZoneToggle && newZoneForm) {
+      addZoneToggle.addEventListener('click', function () {
+        newZoneForm.classList.toggle('hidden');
+        if (!newZoneForm.classList.contains('hidden') && newZoneInput) {
+          newZoneInput.focus();
+        }
+      });
+    }
+
+    if (saveZoneBtn && newZoneInput && zonesList) {
+      saveZoneBtn.addEventListener('click', function () {
+        const val = newZoneInput.value.trim();
+        if (!val) return;
+        const row = document.createElement('div');
+        row.className = 'bg-surface-container-low rounded-xl p-3 flex items-center justify-between gap-2';
+        row.innerHTML =
+          '<div class="flex items-center gap-2.5 min-w-0">' +
+          '<span class="w-8 h-8 rounded-full bg-surface-container-lowest text-on-surface-variant flex items-center justify-center shrink-0 shadow-sm">' +
+          '<span class="material-symbols-outlined text-[18px]">location_on</span>' +
+          '</span>' +
+          '<span class="font-body-md text-body-md text-on-surface truncate"></span>' +
+          '</div>' +
+          '<button type="button" class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors shrink-0" aria-label="Editar zona">' +
+          '<span class="material-symbols-outlined text-[18px]">edit</span>' +
+          '</button>';
+        row.querySelector('.truncate').textContent = val;
+        zonesList.appendChild(row);
+        newZoneInput.value = '';
+        newZoneForm.classList.add('hidden');
+      });
+    }
+  })();
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_-1px_8px_rgba(0,0,0,0.04)]" data-active-classes="text-primary font-semibold"><div class="flex justify-around items-center h-20 px-space-sm"><a class="flex flex-col items-center justify-center gap-1 min-w-[48px] min-h-[48px] text-on-surface-variant hover:text-on-surface transition-colors" data-path="inicio" href="#"><span class="material-symbols-outlined text-[24px]">home</span><span class="font-label-sm text-label-sm">Inicio</span></a><a class="flex flex-col items-center justify-center gap-1 min-w-[48px] min-h-[48px] text-on-surface-variant hover:text-on-surface transition-colors" data-path="armario" href="#"><span class="material-symbols-outlined text-[24px]">checkroom</span><span class="font-label-sm text-label-sm">Armario</span></a><a aria-label="Añadir prenda" class="flex items-center justify-center -mt-6 w-14 h-14 rounded-full bg-primary text-on-primary shadow-[0_4px_12px_rgba(0,0,0,0.15)] hover:opacity-90 transition-opacity" data-path="nuevo-registro" href="#"><span class="material-symbols-outlined text-[28px]">add</span></a><a class="flex flex-col items-center justify-center gap-1 min-w-[48px] min-h-[48px] text-on-surface-variant hover:text-on-surface transition-colors" data-path="estudio" href="#"><span class="material-symbols-outlined text-[24px]">auto_awesome</span><span class="font-label-sm text-label-sm">Estudio</span></a><a aria-current="page" class="flex flex-col items-center justify-center gap-1 min-w-[48px] min-h-[48px] transition-colors text-primary font-semibold" data-path="analitica" href="#"><span class="material-symbols-outlined text-[24px]">bar_chart</span><span class="font-label-sm text-label-sm">Analítica</span></a></div></nav>
+
+<div id="language-modal" class="fixed inset-0 z-50 hidden flex flex-col justify-end"><div id="language-modal-backdrop" class="fixed inset-0 bg-primary/40 backdrop-blur-sm transition-opacity"></div><div class="relative z-10 w-full bg-surface-container-lowest rounded-t-2xl p-space-md shadow-[0_-4px_24px_rgba(0,0,0,0.12)] flex flex-col gap-4 pb-safe"><div class="w-10 h-1 bg-surface-variant rounded-full mx-auto self-center mb-1"></div><div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="material-symbols-outlined text-[22px] text-primary">language</span><h3 class="font-title-md text-title-md text-on-surface">Idioma / Language</h3></div><button id="close-lang-modal-btn" type="button" class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors"><span class="material-symbols-outlined text-[20px]">close</span></button></div><p class="font-body-sm text-body-sm text-on-surface-variant -mt-2">Selecciona el idioma preferido para tu experiencia e interfaz.</p><div class="flex flex-col gap-2" id="language-options"><button type="button" data-lang="Español (ES)" class="lang-option w-full p-3 rounded-xl bg-surface-container-low flex items-center justify-between text-left transition-colors hover:bg-surface-container"><div class="flex items-center gap-3"><span class="text-[20px]">🇪🇸</span><div class="flex flex-col"><span class="font-body-md text-body-md font-semibold text-on-surface">Español</span><span class="font-label-sm text-label-sm text-on-surface-variant">Español (ES)</span></div></div><div class="lang-radio w-5 h-5 rounded-full border-2 border-primary bg-primary flex items-center justify-center"><div class="w-2 h-2 rounded-full bg-surface-container-lowest"></div></div></button><button type="button" data-lang="English (UK)" class="lang-option w-full p-3 rounded-xl bg-surface-container-low flex items-center justify-between text-left transition-colors hover:bg-surface-container"><div class="flex items-center gap-3"><span class="text-[20px]">🇬🇧</span><div class="flex flex-col"><span class="font-body-md text-body-md font-semibold text-on-surface">English</span><span class="font-label-sm text-label-sm text-on-surface-variant">English (UK)</span></div></div><div class="lang-radio w-5 h-5 rounded-full border-2 border-outline-variant flex items-center justify-center"></div></button><button type="button" data-lang="Italiano (IT)" class="lang-option w-full p-3 rounded-xl bg-surface-container-low flex items-center justify-between text-left transition-colors hover:bg-surface-container"><div class="flex items-center gap-3"><span class="text-[20px]">🇮🇹</span><div class="flex flex-col"><span class="font-body-md text-body-md font-semibold text-on-surface">Italiano</span><span class="font-label-sm text-label-sm text-on-surface-variant">Italiano (IT)</span></div></div><div class="lang-radio w-5 h-5 rounded-full border-2 border-outline-variant flex items-center justify-center"></div></button></div></div></div><script>(function(){const trigger=document.getElementById('language-setting-btn');const modal=document.getElementById('language-modal');const backdrop=document.getElementById('language-modal-backdrop');const closeBtn=document.getElementById('close-lang-modal-btn');const currentLabel=document.getElementById('selected-language-label');const options=document.querySelectorAll('.lang-option');function openModal(){if(modal)modal.classList.remove('hidden');}function closeModal(){if(modal)modal.classList.add('hidden');}if(trigger)trigger.addEventListener('click',openModal);if(backdrop)backdrop.addEventListener('click',closeModal);if(closeBtn)closeBtn.addEventListener('click',closeModal);options.forEach(opt=>{opt.addEventListener('click',function(){const langName=opt.getAttribute('data-lang');if(currentLabel&&langName)currentLabel.textContent=langName;options.forEach(o=>{const radio=o.querySelector('.lang-radio');if(radio){radio.className='lang-radio w-5 h-5 rounded-full border-2 border-outline-variant flex items-center justify-center';radio.innerHTML='';}});const radio=opt.querySelector('.lang-radio');if(radio){radio.className='lang-radio w-5 h-5 rounded-full border-2 border-primary bg-primary flex items-center justify-center';radio.innerHTML='<div class="w-2 h-2 rounded-full bg-surface-container-lowest"></div>';}setTimeout(closeModal,200);});});})();</script></body></html>
+
+<!-- 8. Analítica y Prendas Olvidadas -->
+<!DOCTYPE html>
+
+<html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-tertiary-fixed":"#002113","surface-container-low":"#f4f3f0","on-error-container":"#93000a","background":"#faf9f6","primary-fixed":"#e5e2e1","surface-variant":"#e3e2df","surface-tint":"#5f5e5e","outline":"#747878","inverse-on-surface":"#f2f1ee","primary-fixed-dim":"#c8c6c5","on-background":"#1a1c1a","on-primary-container":"#858383","secondary":"#4b41e1","on-primary-fixed-variant":"#474646","error-container":"#ffdad6","tertiary":"#000000","on-secondary-fixed-variant":"#3323cc","surface-container-lowest":"#ffffff","on-tertiary-container":"#009668","surface-dim":"#dbdad7","on-tertiary-fixed-variant":"#005236","on-primary-fixed":"#1c1b1b","on-error":"#ffffff","primary":"#000000","surface-container-high":"#e9e8e5","on-tertiary":"#ffffff","on-secondary":"#ffffff","surface":"#faf9f6","surface-container-highest":"#e3e2df","tertiary-fixed-dim":"#4edea3","surface-container":"#efeeeb","surface-bright":"#faf9f6","on-secondary-container":"#fffbff","inverse-surface":"#2f312f","secondary-fixed":"#e2dfff","secondary-fixed-dim":"#c3c0ff","inverse-primary":"#c8c6c5","outline-variant":"#c4c7c7","tertiary-fixed":"#6ffbbe","tertiary-container":"#002113","primary-container":"#1c1b1b","on-primary":"#ffffff","on-surface":"#1a1c1a","error":"#ba1a1a","on-surface-variant":"#444748","on-secondary-fixed":"#0f0069","secondary-container":"#645efb"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-sm":"0.5rem","space-lg":"1.5rem","space-xl":"2rem","space-md":"1rem","space-xs":"0.25rem","margin":"1.25rem","gutter":"0.75rem"},"fontFamily":{"body-lg":["Inter"],"label-lg":["Inter"],"title-md":["Inter"],"headline-sm":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"],"label-sm":["Inter"],"headline-md":["Plus Jakarta Sans"],"body-sm":["Inter"],"body-md":["Inter"],"label-md":["Inter"]},"fontSize":{"body-lg":["16px",{"lineHeight":"24px","letterSpacing":"0em","fontWeight":"400"}],"label-lg":["14px",{"lineHeight":"20px","letterSpacing":"0.01em","fontWeight":"600"}],"title-md":["16px",{"lineHeight":"22px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-sm":["18px",{"lineHeight":"24px","letterSpacing":"-0.015em","fontWeight":"600"}],"headline-lg":["28px",{"lineHeight":"34px","letterSpacing":"-0.025em","fontWeight":"700"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"600"}],"headline-md":["22px",{"lineHeight":"28px","letterSpacing":"-0.02em","fontWeight":"700"}],"body-sm":["12px",{"lineHeight":"16px","letterSpacing":"0.01em","fontWeight":"400"}],"body-md":["14px",{"lineHeight":"20px","letterSpacing":"0em","fontWeight":"400"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}]}}}}</script></head><body class="bg-surface font-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"><div class="h-16 px-margin flex items-center justify-between"><span class="font-headline-sm text-headline-sm tracking-tight text-on-surface">Analitica</span><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="flex flex-col relative w-full px-margin pt-16 pb-24 bg-surface flex-1"><div class="flex flex-col w-full gap-space-lg">
+<div class="grid grid-cols-2 gap-gutter w-full">
+<div class="bg-surface-container-lowest rounded-2xl p-space-md shadow-[0_2px_8px_rgba(0,0,0,0.04)] flex flex-col justify-between gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Uso mensual</span>
+<span class="material-symbols-outlined text-secondary text-[18px]">pie_chart</span>
+</div>
+<div class="flex items-center justify-center py-space-xs">
+<div class="relative w-20 h-20 flex items-center justify-center">
+<svg class="w-full h-full -rotate-90" viewbox="0 0 36 36">
+<circle cx="18" cy="18" fill="none" r="15.5" stroke="#efeeeb" stroke-width="3.5"></circle>
+<circle cx="18" cy="18" fill="none" r="15.5" stroke="#4b41e1" stroke-dasharray="97.39" stroke-dashoffset="56.49" stroke-linecap="round" stroke-width="3.5"></circle>
+</svg>
+<span class="absolute font-headline-sm text-headline-sm text-on-surface">42%</span>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-snug">Has usado el 42% de tu armario · <span class="text-on-surface font-medium">35 de 84 prendas</span></p>
+</div>
+<div class="bg-surface-container-lowest rounded-2xl p-space-md shadow-[0_2px_8px_rgba(0,0,0,0.04)] flex flex-col justify-between gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Rentabilidad</span>
+<span class="material-symbols-outlined text-on-tertiary-container text-[18px]">savings</span>
+</div>
+<div class="flex flex-col gap-1 my-auto">
+<div class="flex items-baseline gap-1">
+<span class="font-headline-lg text-headline-lg text-on-surface">$2.15</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant">CPW Medio</span>
+<div class="inline-flex items-center gap-1 self-start px-2 py-0.5 rounded-full bg-tertiary-fixed/40 text-on-tertiary-fixed-variant mt-1">
+<span class="material-symbols-outlined text-[14px]">trending_down</span>
+<span class="font-label-sm text-label-sm">-12%</span>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-snug">Has ahorrado <span class="text-on-tertiary-container font-semibold">$140</span> este mes</p>
+</div>
+</div>
+<div class="bg-secondary-fixed rounded-2xl p-space-md shadow-[0_4px_16px_rgba(75,65,225,0.08)] flex flex-col gap-space-md relative overflow-hidden">
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-2 min-w-0">
+<div class="w-8 h-8 rounded-full bg-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-on-secondary text-[18px]" style="font-variation-settings: 'FILL' 1;">emoji_events</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-secondary-fixed truncate">Prenda Olvidada de la Semana</h2>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-surface-container-lowest text-secondary font-label-sm text-label-sm shrink-0 shadow-sm">Sin usar en 78 días</span>
+</div>
+<div class="bg-surface-container-lowest rounded-xl p-space-md flex items-center gap-space-md shadow-sm">
+<div class="w-24 h-28 rounded-lg bg-surface-container-low overflow-hidden shrink-0 flex items-center justify-center">
+<img class="w-full h-full object-cover" data-alt="Editorial flat-lay studio photograph of an emerald green pleated midi skirt isolated on a clean warm ivory background, soft natural daylight, crisp fabric folds, minimalist high-fashion lookbook aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuACYOy915RAxqJB_fIxN6DQK7EqrACEDo4vx69fQg_Zr6B6KBSh5fbdwWuhSNcOWfEJTmyXGbFR4Z4g__KT5q0uZV2Tjp6MJuL6TLUFw-8doY0LaV6SU-o2ZFrpvaImjzg5NzCOEiAitEQLa1pD6kBRH2I4uIyC06XFh0ziqG2I-huIhG_aJ8YdEsibIOX45H0GRZHtidZBVIZ2xRdscwNChHFD27_RLu2NhB_PR8Ct"/>
+</div>
+<div class="flex flex-col gap-1.5 min-w-0">
+<span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">Armario Principal</span>
+<h3 class="font-title-md text-title-md text-on-surface truncate">Falda Plisada Esmeralda</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2">Tu inversión de $68 bajará a $8.50 por uso si la estrenas hoy.</p>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-secondary text-[20px]">auto_awesome</span>
+<h3 class="font-title-md text-title-md text-on-surface">2 ideas de IA para combinarla hoy</h3>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Toca para elegir</span>
+</div>
+<div class="flex flex-col gap-gutter" id="outfit-options">
+<button class="outfit-card w-full text-left bg-surface-container-lowest rounded-2xl p-space-sm shadow-[0_2px_8px_rgba(0,0,0,0.04)] flex items-center gap-space-sm transition-all" data-outfit="0" type="button">
+<div class="flex items-center -space-x-3 shrink-0 pl-1">
+<div class="w-12 h-14 rounded-lg bg-surface-container-low overflow-hidden shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Minimalist studio photo of a crisp white cotton crew-neck t-shirt on warm ivory background, soft editorial lighting, clean fashion lookbook style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBWTsDkZIkOdsIOmOcGQpCVWfb_Cx-TJY5FCzOX1zqRo-T1mKOrucsYoavG-L_I7uCrhFtW_lwuizQs1CSdSBD1Y8deTiz9OzAOuEJxXef4PYXcaEaazqsmjDsTiqCRlQugjHR9sVWi1zucX5zeBuGljm_g8Wza-5oo2Uvy-yxaquZykcVP5_ayTmOAUYJbbxL3FffTSnlyJowk_Eb-qFoYaMGP7InppXOnZBbz59Ib"/>
+</div>
+<div class="w-12 h-14 rounded-lg bg-surface-container-low overflow-hidden shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Minimalist studio photo of an emerald green pleated midi skirt on warm ivory background, soft editorial lighting, clean fashion lookbook style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDlpyANYhDyW44lyOdGE1SYV1qyCMWotl0Iz233SCwADd5S8aN4DqqZ6EytcDj-ipLY0D0P24IyaHj2nhP2M5R8-X4yt-0xv9MMN4XxMsxUO4bnUsHZh9Yr3UnX6JIpzNrxl1UeLsSeN_h_bWcfbd_YvNXYazNDNVGQAguHyfQmJlhq9KG-dSoOzgm7JhH-a9BbJCGkI6ti19u3ppzeu227aIxBSbyHVDb9MJMsaGcL"/>
+</div>
+<div class="w-12 h-14 rounded-lg bg-surface-container-low overflow-hidden shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Minimalist studio photo of sleek black leather ankle boots on warm ivory background, soft editorial lighting, clean fashion lookbook style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD3MbzFeZAiW8ZS_o_iGeHY181fd-06iGW-D6l72iuDfaKDyirmd8cu-yWQy12wwzvx_NTXduSdqeSdtoMoyiaNp6bEaIlnV7X18ZsOZQzmFWuUEnSOcmFuXyB0_8ipR4Wl0dVUvOFA9OML1c5tpBFfxmOEIas4qplAOh0ptgi5fqXlazXN49p9it-H2FLHYqrtidR_ye2tt-CIjcoFqo4Z6T-ZwKPyyqlB2DvrHRQN"/>
+</div>
+</div>
+<div class="flex flex-col gap-0.5 min-w-0 flex-1">
+<span class="font-label-lg text-label-lg text-on-surface truncate">Casual Urbano</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Camiseta blanca · Armario Principal + Botines negros</span>
+</div>
+<div class="w-6 h-6 rounded-full bg-surface-container flex items-center justify-center shrink-0 check-indicator">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">check</span>
+</div>
+</button>
+<button class="outfit-card w-full text-left bg-surface-container-lowest rounded-2xl p-space-sm shadow-[0_2px_8px_rgba(0,0,0,0.04)] flex items-center gap-space-sm transition-all" data-outfit="1" type="button">
+<div class="flex items-center -space-x-3 shrink-0 pl-1">
+<div class="w-12 h-14 rounded-lg bg-surface-container-low overflow-hidden shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Minimalist studio photo of a tailored cream linen blazer on warm ivory background, soft editorial lighting, clean fashion lookbook style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCpBCHl6AGlYH7io9BHziYPq0CMOnQq0GUztrhrTh5KGclAxqpra_7OU5uxGfNkiZfw-fZh2Hh6wTOYKj2M5kcGINvj8RrHGzbXxYxvBV22DYwPUezKXdKbiIUBTpkGVfNgt5QiyEhx2Uw-E4uc7dfjDjf862j2VB84Wi5eGotEddsUZYpIw4Clt6OpgNRaUNkmR-znvVT-SXxR0I0ZPGYzr338YuuL9uZ7SBXwuyRc"/>
+</div>
+<div class="w-12 h-14 rounded-lg bg-surface-container-low overflow-hidden shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Minimalist studio photo of an emerald green pleated midi skirt on warm ivory background, soft editorial lighting, clean fashion lookbook style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBdqKNf6opSTUTZu2OE1Q9VDCqRmejq8xR-4VIESI7cZrg-EiShNKp9iAbRuK7F0em2YclZowXS3JX4Nj-ozkctpPUKAdyRVyg0J9qk96CG0R0o-VxTaO45qvZoK0q43ZMpGuJDlmIVUnM9rEUqD_vUcoF1rv9uYQ1hX3u3kEKJypWJOxcJoJAG5xmCDGpSZXqdzlgEdG69VYMThlJ9uqpMIHrcJfLRVAI9jRA-DuIY"/>
+</div>
+<div class="w-12 h-14 rounded-lg bg-surface-container-low overflow-hidden shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Minimalist studio photo of sleek black leather ankle boots on warm ivory background, soft editorial lighting, clean fashion lookbook style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBvA3fJ5OpmLG2vcXKACd0C6IJrZHDZY8ELpPBl-NGZK8PZQAIvZCEM89BkW-HIM1g4Q0gWAzqJVvZcHUUcyIbJfL2I4k7SXY2HQwWWDXmcWa9vZIywDTUGsimOivHPrnbQu4HBA5x1BrXib59ch0cqPJWG50pk4xOFw3qBQRxNXZf9KNYUMoMk-9TeV-3aDDMgfc0cxacgwMgNBpipM3qdw35uKV6HgruaICpc9CD3"/>
+</div>
+</div>
+<div class="flex flex-col gap-0.5 min-w-0 flex-1">
+<span class="font-label-lg text-label-lg text-on-surface truncate">Oficina Editorial</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Blazer crema + Camiseta blanca + Botines negros</span>
+</div>
+<div class="w-6 h-6 rounded-full bg-surface-container flex items-center justify-center shrink-0 check-indicator">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">check</span>
+</div>
+</button>
+</div>
+</div>
+<button class="w-full h-12 rounded-xl bg-primary text-on-primary font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-[0_4px_12px_rgba(0,0,0,0.12)] active:scale-[0.98] transition-all" id="accept-challenge-btn" type="button">
+<span class="material-symbols-outlined text-[20px]">check_circle</span>
+<span>Aceptar reto y usar hoy</span>
+</button>
+</div>
+<script>
+  (function () {
+    const cards = document.querySelectorAll('.outfit-card');
+    const btn = document.getElementById('accept-challenge-btn');
+    let selectedIdx = 0;
+
+    function updateSelection(idx) {
+      selectedIdx = idx;
+      cards.forEach((card, i) => {
+        const indicator = card.querySelector('.check-indicator');
+        const icon = indicator.querySelector('.material-symbols-outlined');
+        if (i === idx) {
+          card.classList.remove('bg-surface-container-lowest');
+          card.classList.add('bg-secondary-fixed/40');
+          indicator.classList.remove('bg-surface-container');
+          indicator.classList.add('bg-secondary');
+          icon.classList.remove('text-on-surface-variant');
+          icon.classList.add('text-on-secondary');
+        } else {
+          card.classList.add('bg-surface-container-lowest');
+          card.classList.remove('bg-secondary-fixed/40');
+          indicator.classList.add('bg-surface-container');
+          indicator.classList.remove('bg-secondary');
+          icon.classList.add('text-on-surface-variant');
+          icon.classList.remove('text-on-secondary');
+        }
+      });
+    }
+
+    cards.forEach((card, i) => {
+      card.addEventListener('click', () => updateSelection(i));
+    });
+
+    updateSelection(0);
+
+    btn.addEventListener('click', () => {
+      btn.classList.remove('bg-primary', 'text-on-primary');
+      btn.classList.add('bg-on-tertiary-container', 'text-on-tertiary');
+      btn.innerHTML = '<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: \'FILL\' 1;">celebration</span><span>¡Reto aceptado! Look guardado</span>';
+    });
+  })();
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_-1px_8px_rgba(0,0,0,0.04)]" data-active-classes="text-primary font-semibold"><div class="flex justify-around items-center h-20 px-space-sm"><a class="flex flex-col items-center justify-center gap-1 min-w-[48px] min-h-[48px] text-on-surface-variant hover:text-on-surface transition-colors" data-path="inicio" href="#"><span class="material-symbols-outlined text-[24px]">home</span><span class="font-label-sm text-label-sm">Inicio</span></a><a class="flex flex-col items-center justify-center gap-1 min-w-[48px] min-h-[48px] text-on-surface-variant hover:text-on-surface transition-colors" data-path="armario" href="#"><span class="material-symbols-outlined text-[24px]">checkroom</span><span class="font-label-sm text-label-sm">Armario</span></a><a aria-label="Añadir prenda" class="flex items-center justify-center -mt-6 w-14 h-14 rounded-full bg-primary text-on-primary shadow-[0_4px_12px_rgba(0,0,0,0.15)] hover:opacity-90 transition-opacity" data-path="nuevo-registro" href="#"><span class="material-symbols-outlined text-[28px]">add</span></a><a class="flex flex-col items-center justify-center gap-1 min-w-[48px] min-h-[48px] text-on-surface-variant hover:text-on-surface transition-colors" data-path="estudio" href="#"><span class="material-symbols-outlined text-[24px]">auto_awesome</span><span class="font-label-sm text-label-sm">Estudio</span></a><a aria-current="page" class="flex flex-col items-center justify-center gap-1 min-w-[48px] min-h-[48px] transition-colors text-primary font-semibold" data-path="analitica" href="#"><span class="material-symbols-outlined text-[24px]">bar_chart</span><span class="font-label-sm text-label-sm">Analítica</span></a></div></nav></body></html>

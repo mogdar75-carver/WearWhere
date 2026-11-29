@@ -1,0 +1,656 @@
+{
+  "entities": {
+    "UserState": {
+      "title": "UserState",
+      "description": "Root user workspace settings, daily outfit tracking, and migration marker.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "language": {
+          "type": "string",
+          "enum": ["es", "en", "it"],
+          "maxLength": 8
+        },
+        "wornTodayIds": {
+          "type": "array",
+          "description": "Bounded list of outfit IDs worn today."
+        },
+        "challengeAccepted": {
+          "type": "boolean"
+        },
+        "tryOnQuotaUsed": {
+          "type": "number"
+        },
+        "selectedVtonPhotoId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "activeTripId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "seededV1": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "language",
+        "wornTodayIds",
+        "challengeAccepted",
+        "tryOnQuotaUsed",
+        "selectedVtonPhotoId",
+        "activeTripId",
+        "seededV1",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPrivateProfile": {
+      "title": "UserPrivateProfile",
+      "description": "Owner-only PII profile details including full name, email, city, preferences, and avatar.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "stylePreference": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "sizePreference": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "authProvider": {
+          "type": "string",
+          "enum": ["google", "apple", "email"],
+          "maxLength": 16
+        },
+        "registered": {
+          "type": "boolean"
+        },
+        "avatarUrl": {
+          "type": "string",
+          "maxLength": 240000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "fullName",
+        "email",
+        "city",
+        "stylePreference",
+        "sizePreference",
+        "authProvider",
+        "registered",
+        "avatarUrl",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Garment": {
+      "title": "Garment",
+      "description": "Active wardrobe garment with location, cost, wear count, metadata, and photo.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "brand": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "fabric": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Tops", "Inferiores", "Vestidos", "Abrigos", "Calzado", "Accesorios"],
+          "maxLength": 32
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "subLocation": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "color": {
+          "type": "string",
+          "enum": ["Negro", "Beige", "Azul", "Verde", "Blanco", "Marrón"],
+          "maxLength": 24
+        },
+        "season": {
+          "type": "string",
+          "enum": ["Primavera/Verano", "Otoño/Invierno", "Todo el año"],
+          "maxLength": 32
+        },
+        "price": {
+          "type": "number"
+        },
+        "uses": {
+          "type": "number"
+        },
+        "image": {
+          "type": "string",
+          "maxLength": 240000
+        },
+        "alt": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "uid",
+        "name",
+        "brand",
+        "fabric",
+        "category",
+        "location",
+        "subLocation",
+        "color",
+        "season",
+        "price",
+        "uses",
+        "image",
+        "alt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DisposedGarment": {
+      "title": "DisposedGarment",
+      "description": "Sold, donated, or discarded garment record with financial spent/recovered details and photo.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "garmentId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "brand": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Tops", "Inferiores", "Vestidos", "Abrigos", "Calzado", "Accesorios"],
+          "maxLength": 32
+        },
+        "image": {
+          "type": "string",
+          "maxLength": 240000
+        },
+        "alt": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "spentAmount": {
+          "type": "number"
+        },
+        "recoveredAmount": {
+          "type": "number"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": ["sold", "donated", "discarded"],
+          "maxLength": 16
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "uid",
+        "garmentId",
+        "name",
+        "brand",
+        "category",
+        "image",
+        "alt",
+        "spentAmount",
+        "recoveredAmount",
+        "outcome",
+        "date",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "HomeZone": {
+      "title": "HomeZone",
+      "description": "Physical closet, storage, care area, or virtual room space.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "roomLabel": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["armario", "habitacion", "almacenaje", "cuidado"],
+          "maxLength": 24
+        },
+        "isDefault": {
+          "type": "boolean"
+        },
+        "isVirtual": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "uid",
+        "name",
+        "roomLabel",
+        "kind",
+        "isDefault",
+        "isVirtual",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CalendarOutfit": {
+      "title": "CalendarOutfit",
+      "description": "Outfit scheduled on a calendar date with optional linked Google Calendar event ID.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "occasion": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "image": {
+          "type": "string",
+          "maxLength": 240000
+        },
+        "garmentNames": {
+          "type": "array"
+        },
+        "garmentIds": {
+          "type": "array",
+          "description": "Bounded list of wardrobe garment IDs linked to this calendar look."
+        },
+        "usageStatus": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "declined"],
+          "maxLength": 16
+        },
+        "source": {
+          "type": "string",
+          "enum": ["studio", "vton", "home", "custom"],
+          "maxLength": 16
+        },
+        "googleEventId": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "googleCalendarId": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "uid",
+        "date",
+        "title",
+        "occasion",
+        "notes",
+        "image",
+        "garmentNames",
+        "source",
+        "googleEventId",
+        "googleCalendarId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TripPlan": {
+      "title": "TripPlan",
+      "description": "Saved travel suitcase plan including daily looks and packed checklist items.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "destination": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "startDate": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "endDate": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "weatherNote": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "daysCount": {
+          "type": "number"
+        },
+        "alertMessage": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "dailyPlans": {
+          "type": "array"
+        },
+        "items": {
+          "type": "array"
+        },
+        "usageReviewStatus": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "dismissed"],
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "uid",
+        "destination",
+        "startDate",
+        "endDate",
+        "weatherNote",
+        "daysCount",
+        "alertMessage",
+        "dailyPlans",
+        "items",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedLook": {
+      "title": "SavedLook",
+      "description": "Studio or VTON look saved by the user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "occasion": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "harmonyScore": {
+          "type": "number"
+        },
+        "savedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "items": {
+          "type": "array",
+          "description": "Selected studio canvas garments included in this saved look."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "uid",
+        "title",
+        "occasion",
+        "harmonyScore",
+        "savedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VtonPhoto": {
+      "title": "VtonPhoto",
+      "description": "Virtual Try-On reference photo stored for the user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "image": {
+          "type": "string",
+          "maxLength": 240000
+        },
+        "alt": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "uid",
+        "label",
+        "image",
+        "alt",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserState" },
+      "description": "User workspace preferences and seeding status."
+    },
+    "/users/{userId}/private/profile": {
+      "schema": { "$ref": "#/entities/UserPrivateProfile" },
+      "description": "Owner-only PII profile document."
+    },
+    "/users/{userId}/garments/{garmentId}": {
+      "schema": { "$ref": "#/entities/Garment" },
+      "description": "Active wardrobe garments owned by the user."
+    },
+    "/users/{userId}/disposedGarments/{recordId}": {
+      "schema": { "$ref": "#/entities/DisposedGarment" },
+      "description": "Sold, donated, and discarded garment history."
+    },
+    "/users/{userId}/homeZones/{zoneId}": {
+      "schema": { "$ref": "#/entities/HomeZone" },
+      "description": "Closets, storage, care zones, and virtual rooms."
+    },
+    "/users/{userId}/calendarOutfits/{entryId}": {
+      "schema": { "$ref": "#/entities/CalendarOutfit" },
+      "description": "Saved calendar outfits and Google Calendar event links."
+    },
+    "/users/{userId}/trips/{tripId}": {
+      "schema": { "$ref": "#/entities/TripPlan" },
+      "description": "Smart suitcase trip plans, daily looks, and checklist items."
+    },
+    "/users/{userId}/savedLooks/{lookId}": {
+      "schema": { "$ref": "#/entities/SavedLook" },
+      "description": "Saved studio and virtual try-on looks."
+    },
+    "/users/{userId}/vtonPhotos/{photoId}": {
+      "schema": { "$ref": "#/entities/VtonPhoto" },
+      "description": "User reference photos for Virtual Try-On."
+    }
+  }
+}

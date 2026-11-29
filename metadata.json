@@ -1,0 +1,6 @@
+{
+  "name": "Vestidor IA",
+  "description": "Tu armario digital inteligente con geolocalización de prendas, estudio de combinaciones, probador virtual IA, modo maleta y analítica de rentabilidad.",
+  "requestFramePermissions": ["camera", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
