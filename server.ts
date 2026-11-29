@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { GoogleGenAI, Type } from '@google/genai';
 import express from 'express';
 import fs from 'fs';
+import helmet from 'helmet';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
@@ -41,14 +42,186 @@ const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT) || 3000;
 const GMP_ATTRIBUTION_ID = 'gmp_mcp_codeassist_v1_aistudio';
+const API_RATE_LIMIT_MAX_REQUESTS = 60;
+const API_RATE_LIMIT_WINDOW_MS = 60_000;
+
+interface RateLimitBucket {
+  count: number;
+  resetAt: number;
+}
 
 function getMapsApiKey(): string {
-  return (
-    process.env.GOOGLE_MAPS_API_KEY ||
-    process.env.VITE_GOOGLE_MAPS_API_KEY ||
-    process.env.MAPS_API_KEY ||
-    ''
-  ).trim();
+  // Server-only secrets: never read VITE_* variables on the backend.
+  return (process.env.GOOGLE_MAPS_API_KEY || process.env.MAPS_API_KEY || '').trim();
+}
+
+function normalizeOrigin(raw: string): string | null {
+  try {
+    const parsed = new URL(raw.trim());
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return null;
+    }
+    return parsed.origin.toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
+function buildStaticAllowedOrigins(): Set<string> {
+  const allowed = new Set<string>([
+    `http://localhost:${PORT}`,
+    `http://127.0.0.1:${PORT}`,
+    'http://localhost:3000',
+    'http://127.0.0.1:3000',
+  ]);
+
+  const candidates = [
+    process.env.APP_URL,
+    process.env.FRONTEND_ORIGIN,
+    ...(process.env.ALLOWED_ORIGINS ? process.env.ALLOWED_ORIGINS.split(',') : []),
+  ];
+
+  for (const candidate of candidates) {
+    if (!candidate) continue;
+    const normalized = normalizeOrigin(candidate);
+    if (normalized) {
+      allowed.add(normalized);
+    }
+  }
+
+  return allowed;
+}
+
+function isAllowedCorsOrigin(
+  originHeader: string,
+  req: express.Request,
+  staticAllowed: Set<string>
+): boolean {
+  const normalized = normalizeOrigin(originHeader);
+  if (!normalized) return false;
+  if (staticAllowed.has(normalized)) return true;
+
+  const hostCandidates = [
+    typeof req.headers['x-forwarded-host'] === 'string'
+      ? req.headers['x-forwarded-host'].split(',')[0]?.trim()
+      : '',
+    typeof req.headers.host === 'string' ? req.headers.host.trim() : '',
+  ].filter(Boolean);
+
+  for (const host of hostCandidates) {
+    if (
+      normalized === `https://${host.toLowerCase()}` ||
+      normalized === `http://${host.toLowerCase()}`
+    ) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+function createStrictCorsMiddleware(): express.RequestHandler {
+  const staticAllowed = buildStaticAllowedOrigins();
+  return (req, res, next) => {
+    const originHeader = req.headers.origin;
+    if (!originHeader) {
+      // Same-origin non-CORS or server-to-server requests without Origin header
+      if (req.method === 'OPTIONS') {
+        res.status(204).end();
+        return;
+      }
+      next();
+      return;
+    }
+
+    if (!isAllowedCorsOrigin(originHeader, req, staticAllowed)) {
+      res.status(403).json({
+        error: {
+          status: 'PERMISSION_DENIED',
+          message: 'Origin not permitted by WearWhere CORS policy.',
+        },
+      });
+      return;
+    }
+
+    res.setHeader('Access-Control-Allow-Origin', originHeader);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    res.setHeader('Access-Control-Max-Age', '600');
+
+    if (req.method === 'OPTIONS') {
+      res.status(204).end();
+      return;
+    }
+
+    next();
+  };
+}
+
+function extractClientIp(req: express.Request): string {
+  const forwarded = req.headers['x-forwarded-for'];
+  if (typeof forwarded === 'string' && forwarded.trim()) {
+    const first = forwarded.split(',')[0]?.trim();
+    if (first) return first;
+  }
+  return req.ip || req.socket.remoteAddress || 'unknown';
+}
+
+function createApiRateLimiter(
+  maxRequests: number = API_RATE_LIMIT_MAX_REQUESTS,
+  windowMs: number = API_RATE_LIMIT_WINDOW_MS
+): express.RequestHandler {
+  const buckets = new Map<string, RateLimitBucket>();
+
+  const cleanupTimer = setInterval(() => {
+    const now = Date.now();
+    for (const [ip, bucket] of buckets.entries()) {
+      if (bucket.resetAt <= now) {
+        buckets.delete(ip);
+      }
+    }
+  }, windowMs);
+  cleanupTimer.unref();
+
+  return (req, res, next) => {
+    const now = Date.now();
+    const clientIp = extractClientIp(req);
+    const existing = buckets.get(clientIp);
+
+    if (!existing || existing.resetAt <= now) {
+      const freshBucket: RateLimitBucket = {
+        count: 1,
+        resetAt: now + windowMs,
+      };
+      buckets.set(clientIp, freshBucket);
+      res.setHeader('X-RateLimit-Limit', String(maxRequests));
+      res.setHeader('X-RateLimit-Remaining', String(Math.max(0, maxRequests - 1)));
+      res.setHeader('X-RateLimit-Reset', String(Math.ceil(freshBucket.resetAt / 1000)));
+      next();
+      return;
+    }
+
+    existing.count += 1;
+    const remaining = Math.max(0, maxRequests - existing.count);
+    res.setHeader('X-RateLimit-Limit', String(maxRequests));
+    res.setHeader('X-RateLimit-Remaining', String(remaining));
+    res.setHeader('X-RateLimit-Reset', String(Math.ceil(existing.resetAt / 1000)));
+
+    if (existing.count > maxRequests) {
+      const retryAfterSeconds = Math.max(1, Math.ceil((existing.resetAt - now) / 1000));
+      res.setHeader('Retry-After', String(retryAfterSeconds));
+      res.status(429).json({
+        error: {
+          status: 'RESOURCE_EXHAUSTED',
+          message: 'Too many requests. Please wait a minute and try again.',
+        },
+      });
+      return;
+    }
+
+    next();
+  };
 }
 
 function normalizeLang(raw: unknown): LanguageCode {
@@ -557,6 +730,28 @@ function extractCleanGeminiError(err: unknown): { status: number; message: strin
 
 async function startServer() {
   const app = express();
+  app.set('trust proxy', 1);
+  app.disable('x-powered-by');
+
+  // Hardened HTTP security headers compatible with Vite dev mode and AI Studio iframe preview
+  app.use(
+    helmet({
+      contentSecurityPolicy: false,
+      crossOriginEmbedderPolicy: false,
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+      frameguard: false,
+    })
+  );
+  app.use((_req, res, next) => {
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(self), geolocation=(self), microphone=()');
+    next();
+  });
+
+  // Strict origin-allowlisted CORS + per-IP rate limiting (60 req/min) on all /api/* routes
+  app.use('/api', createStrictCorsMiddleware());
+  app.use('/api', createApiRateLimiter(API_RATE_LIMIT_MAX_REQUESTS, API_RATE_LIMIT_WINDOW_MS));
+
   app.use(express.json({ limit: '20mb' }));
   app.use(
     (
@@ -595,14 +790,23 @@ async function startServer() {
     }
   );
 
-  app.post('/api/analyze-garment', async (req, res) => {
+  const handleGeminiAnalyzeGarment: express.RequestHandler = async (req, res) => {
     const lang = normalizeLang(req.body?.language);
-    const parsedImage = parseImageDataUrl(req.body?.imageDataUrl);
+    let parsedImage = parseImageDataUrl(req.body?.imageDataUrl);
+    if (!parsedImage && typeof req.body?.imageBase64 === 'string') {
+      const candidateMime =
+        typeof req.body?.mimeType === 'string' &&
+        /^image\/(?:webp|jpeg|jpg|png|gif|heic|heif)$/i.test(req.body.mimeType.trim())
+          ? req.body.mimeType.trim().toLowerCase()
+          : 'image/webp';
+      parsedImage = parseImageDataUrl(`data:${candidateMime};base64,${req.body.imageBase64.trim()}`);
+    }
+
     if (!parsedImage) {
       return res.status(400).json({
         error: {
           status: 'INVALID_ARGUMENT',
-          message: 'Please provide a valid base64 garment image data URL.',
+          message: 'Please provide a valid scrubbed base64 garment image data URL.',
         },
       });
     }
@@ -613,7 +817,7 @@ async function startServer() {
         error: {
           status: 'FAILED_PRECONDITION',
           message:
-            'GEMINI_API_KEY is not configured on the server. Set GEMINI_API_KEY in Settings > Secrets.',
+            'GEMINI_API_KEY is not configured on the server. Set GEMINI_API_KEY in server environment secrets.',
         },
       });
     }
@@ -635,8 +839,7 @@ async function startServer() {
             {
               text:
                 `Analyze this clothing / footwear / accessory photo based ONLY on what you actually see in the image. ` +
-                `Respond in JSON matching the schema. Write name, brand (if visible on label/logo, otherwise concise 'Sin marca visible' / 'Unbranded' / 'Senza brand'), fabric, and aiTag in ${langName}. ` +
-                `For fabric, pick the closest match from [${fabricListText}] if a single dominant fabric matches clearly, or write the specific blend (e.g., "Algodón y Poliéster" / "Cotton Blend"). ` +
+                `Respond in JSON matching the schema. Write name, brand (if visible on label/logo, otherwise empty string ""), fabric (if clearly identifiable from [${fabricListText}], otherwise empty string ""), and aiTag in ${langName}. ` +
                 `For category choose strictly one of: Tops, Inferiores, Vestidos, Abrigos, Calzado, Accesorios. ` +
                 `For color choose strictly the closest primary color from: Negro, Beige, Azul, Verde, Blanco, Marrón. ` +
                 `For season choose strictly one of: Primavera/Verano, Otoño/Invierno, Todo el año.`,
@@ -649,12 +852,12 @@ async function startServer() {
             type: Type.OBJECT,
             properties: {
               name: { type: Type.STRING, description: `Short garment name in ${langName}` },
-              brand: { type: Type.STRING, description: 'Visible brand or concise unbranded label' },
-              fabric: { type: Type.STRING, description: 'Primary fabric or mixed blend seen in photo' },
+              brand: { type: Type.STRING, description: 'Visible brand or empty string' },
+              fabric: { type: Type.STRING, description: 'Primary fabric seen in photo or empty string' },
               category: { type: Type.STRING, description: 'One of Tops, Inferiores, Vestidos, Abrigos, Calzado, Accesorios' },
               color: { type: Type.STRING, description: 'One of Negro, Beige, Azul, Verde, Blanco, Marrón' },
               season: { type: Type.STRING, description: 'One of Primavera/Verano, Otoño/Invierno, Todo el año' },
-              estimatedPrice: { type: Type.NUMBER, description: 'Estimated retail price as positive number' },
+              estimatedPrice: { type: Type.NUMBER, description: 'Estimated retail price or 0 if unknown' },
               aiTag: { type: Type.STRING, description: `Short 1-line visual summary in ${langName}` },
             },
             required: ['name', 'brand', 'fabric', 'category', 'color', 'season', 'estimatedPrice', 'aiTag'],
@@ -674,23 +877,23 @@ async function startServer() {
       const result: GarmentAnalysisResult = {
         name:
           typeof parsed.name === 'string' && parsed.name.trim()
-            ? parsed.name.trim().slice(0, 120)
+            ? parsed.name.trim().slice(0, 100)
             : 'Prenda detectada',
         brand:
           typeof parsed.brand === 'string' && parsed.brand.trim()
             ? parsed.brand.trim().slice(0, 80)
-            : 'Mi Armario',
+            : '',
         fabric:
           typeof parsed.fabric === 'string' && parsed.fabric.trim()
             ? parsed.fabric.trim().slice(0, 80)
-            : COMMON_FABRICS[0],
+            : '',
         category: normalizeGarmentCategory(parsed.category),
         color: normalizeGarmentColor(parsed.color),
         season: normalizeGarmentSeason(parsed.season),
         estimatedPrice:
-          Number.isFinite(estimatedRaw) && estimatedRaw > 0
+          Number.isFinite(estimatedRaw) && estimatedRaw >= 0
             ? Math.round(estimatedRaw * 100) / 100
-            : 45,
+            : 0,
         aiTag:
           typeof parsed.aiTag === 'string' && parsed.aiTag.trim()
             ? parsed.aiTag.trim().slice(0, 140)
@@ -700,21 +903,25 @@ async function startServer() {
       return res.json(result);
     } catch (err) {
       console.error('Gemini analyze-garment error:', err);
-      const errMsg = err instanceof Error ? err.message : String(err);
-      const status =
-        errMsg.includes('429') || errMsg.includes('RESOURCE_EXHAUSTED')
-          ? 429
-          : errMsg.includes('403') || errMsg.includes('PERMISSION_DENIED')
-            ? 403
-            : 500;
-      return res.status(status).json({
+      const clean = extractCleanGeminiError(err);
+      return res.status(clean.status).json({
         error: {
-          status: status === 429 ? 'RESOURCE_EXHAUSTED' : status === 403 ? 'PERMISSION_DENIED' : 'INTERNAL',
-          message: errMsg,
+          status:
+            clean.status === 429
+              ? 'RESOURCE_EXHAUSTED'
+              : clean.status === 403
+                ? 'PERMISSION_DENIED'
+                : clean.status === 503
+                  ? 'UNAVAILABLE'
+                  : 'INTERNAL',
+          message: clean.message,
         },
       });
     }
-  });
+  };
+
+  app.post('/api/gemini/analyze-garment', handleGeminiAnalyzeGarment);
+  app.post('/api/analyze-garment', handleGeminiAnalyzeGarment);
 
   app.post('/api/complete-look', async (req, res) => {
     const lang = normalizeLang(req.body?.language);
@@ -845,17 +1052,18 @@ async function startServer() {
       return res.json(sanitized);
     } catch (err) {
       console.error('Gemini complete-look error:', err);
-      const errMsg = err instanceof Error ? err.message : String(err);
-      const status =
-        errMsg.includes('429') || errMsg.includes('RESOURCE_EXHAUSTED')
-          ? 429
-          : errMsg.includes('403') || errMsg.includes('PERMISSION_DENIED')
-            ? 403
-            : 500;
-      return res.status(status).json({
+      const clean = extractCleanGeminiError(err);
+      return res.status(clean.status).json({
         error: {
-          status: status === 429 ? 'RESOURCE_EXHAUSTED' : status === 403 ? 'PERMISSION_DENIED' : 'INTERNAL',
-          message: errMsg,
+          status:
+            clean.status === 429
+              ? 'RESOURCE_EXHAUSTED'
+              : clean.status === 403
+                ? 'PERMISSION_DENIED'
+                : clean.status === 503
+                  ? 'UNAVAILABLE'
+                  : 'INTERNAL',
+          message: clean.message,
         },
       });
     }

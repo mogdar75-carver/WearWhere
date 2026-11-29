@@ -213,12 +213,17 @@ export interface Translations {
     garmentName: string;
     brandLabel: string;
     fabricLabel: string;
+    fabricUnsetOption: string;
     fabricCustomOption: string;
     fabricCustomPlaceholder: string;
     categoryLabel: string;
     seasonLabel: string;
     colorLabel: string;
     physicalLocation: string;
+    noSpaceOption: string;
+    noSpacesRequiredTitle: string;
+    noSpacesRequiredDesc: string;
+    createSpaceCta: string;
     subLocationLabel: string;
     subLocationPlaceholder: string;
     purchasePrice: string;
@@ -271,6 +276,9 @@ export interface Translations {
     saveCalendar: string;
     savedCalendar: string;
     viewCalendar: string;
+    emptyDrawerWardrobe: string;
+    emptyDrawerCategory: string;
+    addGarmentBtn: string;
   };
   tryOn: {
     quota: (used: number, max: number) => string;
@@ -281,6 +289,7 @@ export interface Translations {
     saveCalendar: string;
     savedCalendar: string;
     viewCalendar: string;
+    saveCalendarRequiresLookHint: string;
     photosTitle: string;
     uploadPhoto: string;
     takeCameraPhoto: string;
@@ -878,12 +887,17 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       garmentName: 'Nombre de la prenda',
       brandLabel: 'Marca',
       fabricLabel: 'Tejido',
+      fabricUnsetOption: 'Sin especificar',
       fabricCustomOption: 'Tejido mixto / Personalizado...',
       fabricCustomPlaceholder: 'Ej. 70% Algodón, 30% Lino',
       categoryLabel: 'Categoría',
       seasonLabel: 'Temporada',
       colorLabel: 'Color',
       physicalLocation: 'Ubicación / espacio',
+      noSpaceOption: 'Crea primero un armario o espacio...',
+      noSpacesRequiredTitle: 'Necesitas crear un armario o espacio primero',
+      noSpacesRequiredDesc: 'Para confirmar y guardar una prenda debes haber creado al menos un armario o espacio físico/virtual donde ubicarla.',
+      createSpaceCta: 'Crear espacio en Armario',
       subLocationLabel: 'Detalle / balda (opcional)',
       subLocationPlaceholder: 'Ej. Barra izquierda, estante 2',
       purchasePrice: 'Precio ($)',
@@ -937,6 +951,9 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       saveCalendar: 'Guardar en calendario',
       savedCalendar: 'Guardado en calendario',
       viewCalendar: 'Ver calendario',
+      emptyDrawerWardrobe: 'Todavía no has subido prendas a tu armario. Añade tus prendas para combinarlas aquí.',
+      emptyDrawerCategory: 'No tienes prendas disponibles en esta categoría en tu armario.',
+      addGarmentBtn: 'Añadir prenda',
     },
     tryOn: {
       quota: (used, max) => `${used}/${max} análisis IA hoy`,
@@ -947,6 +964,7 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       saveCalendar: 'Guardar look en el calendario',
       savedCalendar: '¡Look guardado en tu calendario!',
       viewCalendar: 'Ver calendario',
+      saveCalendarRequiresLookHint: 'Guarda y selecciona un look en la pestaña "Looks guardados" para habilitar esta opción.',
       photosTitle: 'Mis fotos y foto neutra',
       uploadPhoto: 'Subir foto',
       takeCameraPhoto: 'Cámara',
@@ -1552,12 +1570,17 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       garmentName: 'Garment name',
       brandLabel: 'Brand',
       fabricLabel: 'Fabric',
+      fabricUnsetOption: 'Not specified',
       fabricCustomOption: 'Mixed / Custom fabric...',
       fabricCustomPlaceholder: 'E.g. 70% Cotton, 30% Linen',
       categoryLabel: 'Category',
       seasonLabel: 'Season',
       colorLabel: 'Color',
       physicalLocation: 'Location / space',
+      noSpaceOption: 'Create a closet or space first...',
+      noSpacesRequiredTitle: 'Create a closet or space first',
+      noSpacesRequiredDesc: 'You must create at least one physical or virtual closet space before confirming and saving a garment.',
+      createSpaceCta: 'Create space in Wardrobe',
       subLocationLabel: 'Shelf / detail (optional)',
       subLocationPlaceholder: 'E.g. Left rail, shelf 2',
       purchasePrice: 'Price ($)',
@@ -1611,6 +1634,9 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       saveCalendar: 'Save to calendar',
       savedCalendar: 'Saved to calendar',
       viewCalendar: 'View calendar',
+      emptyDrawerWardrobe: 'You have not uploaded any garments to your wardrobe yet. Add items to style them here.',
+      emptyDrawerCategory: 'You have no available garments in this category in your wardrobe.',
+      addGarmentBtn: 'Add garment',
     },
     tryOn: {
       quota: (used, max) => `${used}/${max} AI fit checks today`,
@@ -1621,6 +1647,7 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       saveCalendar: 'Save look to calendar',
       savedCalendar: 'Look saved to your calendar!',
       viewCalendar: 'View calendar',
+      saveCalendarRequiresLookHint: 'Save and select a look in the "Saved looks" tab to enable saving to calendar.',
       photosTitle: 'Saved photos & neutral person photo',
       uploadPhoto: 'Upload photo',
       takeCameraPhoto: 'Camera',
@@ -2226,12 +2253,17 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       garmentName: 'Nome del capo',
       brandLabel: 'Brand',
       fabricLabel: 'Tessuto',
+      fabricUnsetOption: 'Non impostato',
       fabricCustomOption: 'Tessuto misto / Personalizzato...',
       fabricCustomPlaceholder: 'Es. 70% Cotone, 30% Lino',
       categoryLabel: 'Categoria',
       seasonLabel: 'Stagione',
       colorLabel: 'Colore',
       physicalLocation: 'Posizione / spazio',
+      noSpaceOption: 'Crea prima un armadio o uno spazio...',
+      noSpacesRequiredTitle: 'Crea prima un armadio o spazio',
+      noSpacesRequiredDesc: 'Devi aver caricato almeno un armadio o spazio fisico/virtuale prima di poter confermare il salvataggio del capo.',
+      createSpaceCta: 'Crea spazio in Armadio',
       subLocationLabel: 'Ripiano / dettaglio (opzionale)',
       subLocationPlaceholder: 'Es. Barra sinistra, ripiano 2',
       purchasePrice: 'Prezzo ($)',
@@ -2271,7 +2303,7 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       aiRefresh: 'Rigenera',
       aiClose: 'Chiudi',
       aiOwnedTitle: 'Dal tuo guardaroba e accessori',
-      aiOwnedEmpty: 'Non servono altri capi dal tuo armario per questo look; guarda gli acquisti consigliati qui sotto.',
+      aiOwnedEmpty: 'Non servono altri capi dal tuo armadio per questo look; guarda gli acquisti consigliati qui sotto.',
       aiApplyOne: 'Aggiungi al look',
       aiAppliedOne: 'Nel look',
       aiApplyAll: 'Aggiungi tutti',
@@ -2285,6 +2317,9 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       saveCalendar: 'Salva nel calendario',
       savedCalendar: 'Salvato nel calendario',
       viewCalendar: 'Vedi calendario',
+      emptyDrawerWardrobe: 'Non hai ancora caricato capi nel tuo armadio. Aggiungi i tuoi vestiti per combinarli qui.',
+      emptyDrawerCategory: 'Non hai capi disponibili in questa categoria nel tuo armadio.',
+      addGarmentBtn: 'Aggiungi capo',
     },
     tryOn: {
       quota: (used, max) => `${used}/${max} analisi IA oggi`,
@@ -2295,6 +2330,7 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       saveCalendar: 'Salva look nel calendario',
       savedCalendar: 'Look salvato nel calendario!',
       viewCalendar: 'Vedi calendario',
+      saveCalendarRequiresLookHint: 'Salva e seleziona un look nella scheda "Look salvati" per abilitare il salvataggio in calendario.',
       photosTitle: 'Foto salvate e foto persona neutra',
       uploadPhoto: 'Carica foto',
       takeCameraPhoto: 'Fotocamera',

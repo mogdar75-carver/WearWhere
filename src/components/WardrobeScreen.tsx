@@ -1032,9 +1032,11 @@ export function WardrobeScreen({
                     <h3 className="font-title-md text-title-md text-on-surface truncate">
                       {item.name}
                     </h3>
-                    <p className="font-body-sm text-body-sm text-on-surface-variant truncate">
-                      {item.brand} · {item.fabric}
-                    </p>
+                    {(item.brand || item.fabric) && (
+                      <p className="font-body-sm text-body-sm text-on-surface-variant truncate">
+                        {[item.brand, item.fabric].filter(Boolean).join(' · ')}
+                      </p>
+                    )}
                     {outOfSeason ? (
                       <div
                         data-testid="garment-out-of-season-badge"
@@ -1101,9 +1103,11 @@ export function WardrobeScreen({
                   <h3 className="font-title-md text-title-md text-on-surface leading-snug">
                     {activeGarment.name}
                   </h3>
-                  <p className="font-body-sm text-body-sm text-on-surface-variant">
-                    {activeGarment.brand} · {activeGarment.fabric}
-                  </p>
+                  {(activeGarment.brand || activeGarment.fabric) && (
+                    <p className="font-body-sm text-body-sm text-on-surface-variant">
+                      {[activeGarment.brand, activeGarment.fabric].filter(Boolean).join(' · ')}
+                    </p>
+                  )}
                   <span className="font-label-sm text-label-sm text-secondary mt-0.5 tabular-nums">
                     {formatCpw(
                       liveActiveGarment?.price ?? activeGarment.price,
@@ -1270,7 +1274,6 @@ export function WardrobeScreen({
                       <input
                         id="edit-garment-brand"
                         type="text"
-                        required
                         value={editBrand}
                         onChange={(e) => setEditBrand(e.target.value)}
                         className="w-full h-10 px-3 rounded-xl bg-surface-container-low text-on-surface font-body-sm text-body-sm outline-none focus:ring-2 focus:ring-secondary/40"
@@ -1283,8 +1286,8 @@ export function WardrobeScreen({
                       onChange={setEditFabric}
                       customOptionLabel={t.wardrobe.fabricCustomOption}
                       customPlaceholder={t.wardrobe.fabricCustomPlaceholder}
+                      emptyOptionLabel={t.scanner.fabricUnsetOption}
                       itemKey={activeGarment.id}
-                      required
                     />
                   </div>
 

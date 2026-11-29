@@ -613,6 +613,215 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "TopLevelGarment": {
+      "title": "TopLevelGarment",
+      "description": "Multi-tenant top-level garment document owned by userId with operational status and paginated ordering.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "brand": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "fabric": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Tops", "Inferiores", "Vestidos", "Abrigos", "Calzado", "Accesorios"],
+          "maxLength": 32
+        },
+        "status": {
+          "type": "string",
+          "enum": ["available", "laundry", "dry_clean", "stored"],
+          "maxLength": 24
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "subLocation": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "color": {
+          "type": "string",
+          "enum": ["Negro", "Beige", "Azul", "Verde", "Blanco", "Marrón"],
+          "maxLength": 24
+        },
+        "season": {
+          "type": "string",
+          "enum": ["Primavera/Verano", "Otoño/Invierno", "Todo el año"],
+          "maxLength": 32
+        },
+        "price": {
+          "type": "number"
+        },
+        "uses": {
+          "type": "number"
+        },
+        "image": {
+          "type": "string",
+          "maxLength": 240000
+        },
+        "alt": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "category",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TopLevelOutfit": {
+      "title": "TopLevelOutfit",
+      "description": "Multi-tenant outfit combination owned by userId.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "occasion": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "garmentIds": {
+          "type": "array",
+          "description": "Bounded list of garment IDs in this outfit."
+        },
+        "harmonyScore": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "garmentIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TopLevelLocation": {
+      "title": "TopLevelLocation",
+      "description": "Multi-tenant physical or virtual wardrobe space owned by userId.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "roomLabel": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["armario", "habitacion", "almacenaje", "cuidado"],
+          "maxLength": 24
+        },
+        "isVirtual": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "kind",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UsageHistoryRecord": {
+      "title": "UsageHistoryRecord",
+      "description": "Immutable garment or outfit wear log owned by userId.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "garmentId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "outfitId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "wornDate": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["confirmed", "declined", "pending"],
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "garmentId",
+        "wornDate",
+        "status",
+        "createdAt"
+      ]
     }
   },
   "firestore": {
@@ -651,6 +860,22 @@
     "/users/{userId}/vtonPhotos/{photoId}": {
       "schema": { "$ref": "#/entities/VtonPhoto" },
       "description": "User reference photos for Virtual Try-On."
+    },
+    "/garments/{garmentId}": {
+      "schema": { "$ref": "#/entities/TopLevelGarment" },
+      "description": "Multi-tenant paginated garment inventory scoped by userId."
+    },
+    "/outfits/{outfitId}": {
+      "schema": { "$ref": "#/entities/TopLevelOutfit" },
+      "description": "Multi-tenant saved outfits scoped by userId."
+    },
+    "/locations/{locationId}": {
+      "schema": { "$ref": "#/entities/TopLevelLocation" },
+      "description": "Multi-tenant closets and storage locations scoped by userId."
+    },
+    "/usage_history/{historyId}": {
+      "schema": { "$ref": "#/entities/UsageHistoryRecord" },
+      "description": "Immutable wear history logs scoped by userId."
     }
   }
 }

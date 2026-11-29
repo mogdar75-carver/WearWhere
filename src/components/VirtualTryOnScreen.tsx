@@ -12,7 +12,13 @@ import type {
 import { TRANSLATIONS } from '../utils/i18n';
 import { compressImageForFirestore } from '../utils/imageCompression';
 import {
+  blobToDataUrl,
+  optimizeAndScrubImage,
+  revokeOptimizedPreviewUrl,
+} from '../utils/imageOptimizer';
+import {
   buildTryOnCompareCandidates,
+  canSaveTryOnLookToCalendar,
   isNeutralVtonPhoto,
   resolveDefaultComparePair,
   sanitizeTryOnComparisonResponse,
@@ -98,9 +104,7 @@ export function VirtualTryOnScreen({
   const [lookTab, setLookTab] = useState<'saved' | 'wardrobe'>(() =>
     savedLooks.length > 0 ? 'saved' : 'wardrobe'
   );
-  const [selectedSavedLookId, setSelectedSavedLookId] = useState<string>(
-    () => savedLooks[0]?.id ?? ''
-  );
+  const [selectedSavedLookId, setSelectedSavedLookId] = useState<string>('');
   const [selectedGarmentIds, setSelectedGarmentIds] = useState<string[]>(() =>
     garments.slice(0, 2).map((g) => g.id)
   );
@@ -157,8 +161,8 @@ export function VirtualTryOnScreen({
   }, [vtonPhotos, selectedPhotoId]);
 
   useEffect(() => {
-    if (savedLooks.length > 0 && !savedLooks.some((l) => l.id === selectedSavedLookId)) {
-      setSelectedSavedLookId(savedLooks[0].id);
+    if (selectedSavedLookId && !savedLooks.some((l) => l.id === selectedSavedLookId)) {
+      setSelectedSavedLookId('');
     }
   }, [savedLooks, selectedSavedLookId]);
 
@@ -191,8 +195,18 @@ export function VirtualTryOnScreen({
   }, []);
 
   const activeSavedLook = useMemo(
-    () => savedLooks.find((l) => l.id === selectedSavedLookId) ?? savedLooks[0] ?? null,
+    () => savedLooks.find((l) => l.id === selectedSavedLookId) ?? null,
     [savedLooks, selectedSavedLookId]
+  );
+
+  const canSaveCalendar = useMemo(
+    () =>
+      canSaveTryOnLookToCalendar({
+        savedLooks,
+        selectedSavedLookId,
+        lookTab,
+      }),
+    [savedLooks, selectedSavedLookId, lookTab]
   );
 
   const chosenLookPieces: ChosenLookPiece[] = useMemo(() => {
@@ -205,7 +219,7 @@ export function VirtualTryOnScreen({
           id: item.id,
           name: item.name,
           subtitle: matchedGarment
-            ? `${matchedGarment.fabric} · ${matchedGarment.color}`
+            ? [matchedGarment.fabric, matchedGarment.color].filter(Boolean).join(' · ') || item.badge
             : item.badge,
           locationLabel: matchedGarment?.location ?? item.slot,
           category: matchedGarment?.category ?? item.slot,
@@ -221,7 +235,7 @@ export function VirtualTryOnScreen({
     return picked.map((g) => ({
       id: g.id,
       name: g.name,
-      subtitle: `${g.fabric} · ${g.color}`,
+      subtitle: [g.fabric, g.color].filter(Boolean).join(' · '),
       locationLabel: g.location,
       category: g.category,
       color: g.color,
@@ -268,24 +282,45 @@ export function VirtualTryOnScreen({
   ) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = async () => {
-      if (typeof reader.result === 'string') {
-        const compressed = await compressImageForFirestore(reader.result, 640, 0.78);
-        const imageDataUrl = compressed || reader.result;
-        const cleanFileLabel = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim();
-        onUploadPhoto({
-          label: customPhotoLabel.trim() || cleanFileLabel || undefined,
-          imageDataUrl,
-          isNeutralBase,
-        });
-        setCustomPhotoLabel('');
-        setAiResult(null);
-        setAiError(null);
-        setCompareAiResult(null);
-      }
+    const cleanFileLabel = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim();
+
+    const commitUploadedImage = (imageDataUrl: string) => {
+      onUploadPhoto({
+        label: customPhotoLabel.trim() || cleanFileLabel || undefined,
+        imageDataUrl,
+        isNeutralBase,
+      });
+      setCustomPhotoLabel('');
+      setAiResult(null);
+      setAiError(null);
+      setCompareAiResult(null);
     };
-    reader.readAsDataURL(file);
+
+    void (async () => {
+      try {
+        const optimized = await optimizeAndScrubImage(file, {
+          maxWidth: 1024,
+          quality: 0.85,
+        });
+        try {
+          const webpDataUrl = await blobToDataUrl(optimized.blob);
+          const compressed = await compressImageForFirestore(webpDataUrl, 640, 0.78);
+          commitUploadedImage(compressed || webpDataUrl);
+        } finally {
+          revokeOptimizedPreviewUrl(optimized.previewUrl);
+        }
+      } catch {
+        const reader = new FileReader();
+        reader.onload = async () => {
+          if (typeof reader.result === 'string') {
+            const compressed = await compressImageForFirestore(reader.result, 640, 0.78);
+            commitUploadedImage(compressed || reader.result);
+          }
+        };
+        reader.readAsDataURL(file);
+      }
+    })();
+
     e.target.value = '';
   };
 
@@ -506,17 +541,15 @@ export function VirtualTryOnScreen({
   };
 
   const handleSaveCalendar = () => {
+    if (!canSaveCalendar || !activeSavedLook) return;
     onSaveToCalendar({
-      title: chosenLookTitle,
-      occasion:
-        lookTab === 'saved' && activeSavedLook
-          ? activeSavedLook.occasion
-          : 'Probador IA',
+      title: activeSavedLook.title,
+      occasion: activeSavedLook.occasion,
       image: latestGeneratedLookUrl ?? chosenLookPieces[0]?.image ?? activePhoto?.image,
       garmentNames:
         chosenLookPieces.length > 0
           ? chosenLookPieces.map((p) => p.name)
-          : ['Look Probador IA'],
+          : [activeSavedLook.title],
     });
     setCalendarSaved(true);
     window.setTimeout(() => setCalendarSaved(false), 2200);
@@ -1349,7 +1382,7 @@ export function VirtualTryOnScreen({
                         aria-pressed={isSelected}
                         data-testid={`vton-saved-look-${look.id}`}
                         onClick={() => {
-                          setSelectedSavedLookId(look.id);
+                          setSelectedSavedLookId((prev) => (prev === look.id ? '' : look.id));
                           setAiResult(null);
                         }}
                         className={`w-full rounded-xl p-2.5 text-left transition-all flex flex-col gap-1 cursor-pointer ${
@@ -1531,29 +1564,41 @@ export function VirtualTryOnScreen({
             </div>
           )}
 
-          {/* Bottom CTA: Save to Calendar */}
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleSaveCalendar}
-              className={`flex-1 h-12 rounded-xl flex items-center justify-center gap-space-sm font-label-lg text-label-lg shadow-sm active:scale-[0.99] transition-all cursor-pointer ${
-                calendarSaved
-                  ? 'bg-tertiary-container text-on-tertiary'
-                  : 'bg-primary text-on-primary'
-              }`}
-            >
-              <span className="material-symbols-outlined text-[20px]">calendar_add_on</span>
-              <span>{calendarSaved ? t.tryOn.savedCalendar : t.tryOn.saveCalendar}</span>
-            </button>
-
-            {calendarSaved && (
+          {/* Bottom CTA: Save to Calendar (enabled only when a saved look exists & is selected) */}
+          <div className="flex flex-col gap-1.5">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => onNavigate('calendario')}
-                className="h-12 px-4 rounded-xl bg-secondary text-on-secondary font-label-md text-label-md shrink-0 shadow-sm active:scale-95 transition-transform cursor-pointer"
+                data-testid="vton-save-calendar-btn"
+                disabled={!canSaveCalendar}
+                onClick={handleSaveCalendar}
+                className={`flex-1 h-12 rounded-xl flex items-center justify-center gap-space-sm font-label-lg text-label-lg shadow-sm active:scale-[0.99] transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed disabled:active:scale-100 ${
+                  calendarSaved
+                    ? 'bg-tertiary-container text-on-tertiary'
+                    : 'bg-primary text-on-primary'
+                }`}
               >
-                {t.tryOn.viewCalendar}
+                <span className="material-symbols-outlined text-[20px]">calendar_add_on</span>
+                <span>{calendarSaved ? t.tryOn.savedCalendar : t.tryOn.saveCalendar}</span>
               </button>
+
+              {calendarSaved && (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('calendario')}
+                  className="h-12 px-4 rounded-xl bg-secondary text-on-secondary font-label-md text-label-md shrink-0 shadow-sm active:scale-95 transition-transform cursor-pointer"
+                >
+                  {t.tryOn.viewCalendar}
+                </button>
+              )}
+            </div>
+            {!canSaveCalendar && (
+              <p
+                data-testid="vton-save-calendar-hint"
+                className="font-body-sm text-[11px] text-on-surface-variant text-center px-2"
+              >
+                {t.tryOn.saveCalendarRequiresLookHint}
+              </p>
             )}
           </div>
         </>

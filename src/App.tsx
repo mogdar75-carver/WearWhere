@@ -92,6 +92,7 @@ import {
   applyComputedUsesToGarments,
   applyHomeZoneUpdates,
   calculateTripDurationDays,
+  canConfirmGarmentBatchSave,
   computeGarmentUsesMap,
   createEmptyUserWorkspace,
   createStoredEmailAccount,
@@ -1407,6 +1408,9 @@ export default function App() {
   };
 
   const handleSaveBatchFromScanner = (batchItems: ScannerBatchItem[]) => {
+    if (!canConfirmGarmentBatchSave(batchItems, homeZones)) {
+      return;
+    }
     if (guestTrialStatus.active) {
       if (guestTrialStatus.limitReached || batchItems.length > guestTrialStatus.remaining) {
         return;
@@ -1416,10 +1420,10 @@ export default function App() {
     const newGarments: Garment[] = batchItems.map((item, idx) => ({
       id: `scan-${timestamp}-${idx}`,
       name: item.name.trim() || `Prenda #${idx + 1}`,
-      brand: item.brand.trim() || 'Mi Armario',
-      fabric: item.fabric.trim() || 'Algodón 100%',
+      brand: item.brand.trim(),
+      fabric: item.fabric.trim(),
       category: item.category,
-      location: item.locationName,
+      location: item.locationName.trim(),
       subLocation: item.subLocation?.trim() || undefined,
       color: item.color,
       season: item.season,
@@ -2130,6 +2134,7 @@ export default function App() {
             homeZones={homeZones}
             guestTrial={guestTrialStatus}
             onOpenRegistration={() => navigateTo('registro')}
+            onNavigate={navigateTo}
             onSaveBatch={handleSaveBatchFromScanner}
           />
         )}

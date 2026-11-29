@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { STUDIO_DRAWER_ITEMS } from '../data/seedData';
 import type {
   AiLookCompletionResult,
   AiOwnedLookSuggestion,
@@ -16,9 +15,9 @@ import type {
 import { TRANSLATIONS } from '../utils/i18n';
 import {
   buildStudioWardrobeCatalog,
+  buildUserStudioDrawerItems,
   calculateColorHarmony,
   getSwatchColorHex,
-  isGarmentAvailableForRecommendation,
   mergeAllOwnedSuggestionsIntoCanvas,
   mergeOwnedSuggestionIntoCanvas,
   resolveGarmentIdsFromNames,
@@ -76,15 +75,6 @@ const DRAWER_TABS: GarmentCategory[] = [
   'Accesorios',
 ];
 
-const CATEGORY_TO_SLOT: Record<GarmentCategory, CanvasGarment['slot']> = {
-  Tops: 'top',
-  Inferiores: 'bottom',
-  Vestidos: 'top',
-  Abrigos: 'coat',
-  Calzado: 'shoes',
-  Accesorios: 'accessory',
-};
-
 export function StudioScreen({
   language,
   garments = [],
@@ -132,52 +122,10 @@ export function StudioScreen({
 
   const harmony = useMemo(() => calculateColorHarmony(canvasItems), [canvasItems]);
 
-  const drawerItems = useMemo(() => {
-    const unavailableNames = new Set(
-      garments
-        .filter((g) => !isGarmentAvailableForRecommendation(g, homeZones))
-        .map((g) => g.name.trim().toLowerCase())
-    );
-    const unavailableImages = new Set(
-      garments
-        .filter((g) => !isGarmentAvailableForRecommendation(g, homeZones))
-        .map((g) => g.image)
-        .filter(Boolean)
-    );
-
-    const curated = STUDIO_DRAWER_ITEMS.filter(
-      (item) =>
-        item.category === activeTab &&
-        !unavailableNames.has(item.name.trim().toLowerCase()) &&
-        !unavailableImages.has(item.image)
-    );
-    const seenNames = new Set(curated.map((c) => c.name.toLowerCase()));
-    const seenImages = new Set(curated.map((c) => c.image));
-    const fromWardrobe: DrawerGarment[] = garments
-      .filter(
-        (g) =>
-          g.category === activeTab &&
-          isGarmentAvailableForRecommendation(g, homeZones) &&
-          !seenNames.has(g.name.toLowerCase()) &&
-          !seenImages.has(g.image)
-      )
-      .map((g) => ({
-        id: `wb-${g.id}`,
-        name: g.name,
-        category: g.category,
-        slot: CATEGORY_TO_SLOT[g.category],
-        badge: `${g.category} · ${g.color}`,
-        colorTone:
-          g.color === 'Beige' || g.color === 'Marrón'
-            ? 'warm'
-            : g.color === 'Negro' || g.color === 'Blanco'
-              ? 'neutral'
-              : 'cool',
-        image: g.image,
-        alt: g.alt,
-      }));
-    return [...fromWardrobe, ...curated];
-  }, [activeTab, garments, homeZones]);
+  const drawerItems = useMemo(
+    () => buildUserStudioDrawerItems(garments, activeTab, homeZones),
+    [activeTab, garments, homeZones]
+  );
 
   const handleSaveLook = () => {
     const cleanTitle = title.trim();
@@ -218,7 +166,7 @@ export function StudioScreen({
   };
 
   const wardrobeCatalog = useMemo(
-    () => buildStudioWardrobeCatalog(garments, STUDIO_DRAWER_ITEMS, homeZones),
+    () => buildStudioWardrobeCatalog(garments, [], homeZones),
     [garments, homeZones]
   );
 
@@ -1146,25 +1094,53 @@ export function StudioScreen({
               })}
             </div>
 
-            <div className="flex items-center gap-space-sm overflow-x-auto no-scrollbar">
-              {drawerItems.map((item) => (
+            {drawerItems.length === 0 ? (
+              <div
+                data-testid="studio-drawer-empty"
+                className="rounded-xl bg-surface-container-low p-4 flex flex-col items-center text-center gap-2"
+              >
+                <span className="material-symbols-outlined text-[22px] text-on-surface-variant">
+                  checkroom
+                </span>
+                <p className="font-body-sm text-body-sm text-on-surface-variant max-w-xs">
+                  {garments.length === 0
+                    ? t.studio.emptyDrawerWardrobe
+                    : t.studio.emptyDrawerCategory}
+                </p>
                 <button
-                  key={item.id}
                   type="button"
-                  onClick={() => handleSwapFromDrawer(item)}
-                  className="w-20 shrink-0 flex flex-col items-center gap-1 p-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container active:scale-95 transition-all cursor-pointer"
+                  onClick={() => onNavigate('nuevo-registro')}
+                  className="px-3.5 h-9 rounded-xl bg-primary text-on-primary font-label-sm text-label-sm flex items-center gap-1.5 cursor-pointer"
                 >
-                  <img
-                    alt={item.alt}
-                    src={item.image}
-                    className="w-16 h-16 object-cover rounded-lg"
-                  />
-                  <span className="font-label-sm text-label-sm text-on-surface truncate w-full text-center">
-                    {item.name}
-                  </span>
+                  <span className="material-symbols-outlined text-[16px]">add_a_photo</span>
+                  <span>{t.studio.addGarmentBtn}</span>
                 </button>
-              ))}
-            </div>
+              </div>
+            ) : (
+              <div
+                data-testid="studio-drawer-items"
+                className="flex items-center gap-space-sm overflow-x-auto no-scrollbar"
+              >
+                {drawerItems.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    data-testid={`studio-drawer-item-${item.id}`}
+                    onClick={() => handleSwapFromDrawer(item)}
+                    className="w-20 shrink-0 flex flex-col items-center gap-1 p-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container active:scale-95 transition-all cursor-pointer"
+                  >
+                    <img
+                      alt={item.alt}
+                      src={item.image}
+                      className="w-16 h-16 object-cover rounded-lg"
+                    />
+                    <span className="font-label-sm text-label-sm text-on-surface truncate w-full text-center">
+                      {item.name}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </>
       )}

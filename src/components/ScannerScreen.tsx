@@ -7,10 +7,17 @@ import type {
   HomeZone,
   LanguageCode,
   ScannerBatchItem,
+  ScreenId,
 } from '../types/wardrobe';
 import { TRANSLATIONS } from '../utils/i18n';
 import { compressImageForFirestore } from '../utils/imageCompression';
 import {
+  blobToDataUrl,
+  optimizeAndScrubImage,
+  revokeOptimizedPreviewUrl,
+} from '../utils/imageOptimizer';
+import {
+  canConfirmGarmentBatchSave,
   createScannedBatchItemFromPhoto,
   getColorMeta,
   type GuestTrialStatus,
@@ -27,6 +34,7 @@ interface ScannerScreenProps {
   homeZones: HomeZone[];
   guestTrial?: GuestTrialStatus;
   onOpenRegistration?: () => void;
+  onNavigate?: (screen: ScreenId) => void;
   onSaveBatch: (items: ScannerBatchItem[]) => void;
 }
 
@@ -59,6 +67,7 @@ export function ScannerScreen({
   homeZones,
   guestTrial,
   onOpenRegistration,
+  onNavigate,
   onSaveBatch,
 }: ScannerScreenProps) {
   const t = TRANSLATIONS[language];
@@ -86,21 +95,44 @@ export function ScannerScreen({
   const mobileCameraInputRef = useRef<HTMLInputElement | null>(null);
   const replacePhotoInputRef = useRef<HTMLInputElement | null>(null);
 
-  const locationOptions = useMemo(() => {
-    if (homeZones.length === 0) {
-      return [
-        {
-          value: 'Armario Principal',
-          label: 'Armario Principal',
-          locationName: 'Armario Principal',
-        },
-      ];
-    }
-    return homeZones.map((zone) => ({
-      value: zone.name,
-      label: zone.roomLabel ? `${zone.name} · ${zone.roomLabel}` : zone.name,
-      locationName: zone.name,
-    }));
+  const locationOptions = useMemo(
+    () =>
+      homeZones.map((zone) => ({
+        value: zone.name,
+        label: zone.roomLabel ? `${zone.name} · ${zone.roomLabel}` : zone.name,
+        locationName: zone.name,
+      })),
+    [homeZones]
+  );
+
+  const hasWardrobeSpaces = homeZones.length > 0;
+  const canSaveBatch = useMemo(
+    () => canConfirmGarmentBatchSave(batchItems, homeZones),
+    [batchItems, homeZones]
+  );
+
+  useEffect(() => {
+    const validNames = new Set(homeZones.map((zone) => zone.name.trim()).filter(Boolean));
+    const fallbackName = homeZones[0]?.name.trim() ?? '';
+    setBatchItems((prev) => {
+      let changed = false;
+      const next = prev.map((item) => {
+        const current = item.locationName.trim();
+        if (validNames.size === 0) {
+          if (current !== '') {
+            changed = true;
+            return { ...item, locationName: '', locationValue: '' };
+          }
+          return item;
+        }
+        if (!current || !validNames.has(current)) {
+          changed = true;
+          return { ...item, locationName: fallbackName, locationValue: fallbackName };
+        }
+        return item;
+      });
+      return changed ? next : prev;
+    });
   }, [homeZones]);
 
   const activeItem: ScannerBatchItem | undefined =
@@ -134,7 +166,7 @@ export function ScannerScreen({
     });
 
     try {
-      const res = await fetch('/api/analyze-garment', {
+      const res = await fetch('/api/gemini/analyze-garment', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ imageDataUrl, language }),
@@ -158,11 +190,8 @@ export function ScannerScreen({
 
       const parsed = rawPayload as GarmentAnalysisResult;
       const colorMeta = getColorMeta(parsed.color);
-      const formattedPrice =
-        Number.isFinite(parsed.estimatedPrice) && parsed.estimatedPrice > 0
-          ? parsed.estimatedPrice.toFixed(2)
-          : '45.00';
 
+      // Preserve user-required defaults: price=0, brand='', fabric='' unless user enters them
       setBatchItems((prev) =>
         prev.map((item) =>
           item.key === targetKey
@@ -170,15 +199,12 @@ export function ScannerScreen({
                 ...item,
                 name: parsed.name,
                 alt: parsed.name,
-                brand: parsed.brand,
-                fabric: parsed.fabric,
                 category: parsed.category,
                 categoryLabel: parsed.category,
                 color: parsed.color,
                 colorLabel: colorMeta.label,
                 swatchClass: colorMeta.swatchClass,
                 season: parsed.season,
-                price: formattedPrice,
                 aiTag: parsed.aiTag,
               }
             : item
@@ -246,6 +272,36 @@ export function ScannerScreen({
     }
   };
 
+  const prepareScrubbedGarmentImage = async (file: File): Promise<string | null> => {
+    try {
+      const optimized = await optimizeAndScrubImage(file, {
+        maxWidth: 1024,
+        quality: 0.85,
+      });
+      try {
+        const webpDataUrl = await blobToDataUrl(optimized.blob);
+        return (await compressImageForFirestore(webpDataUrl, 560, 0.78)) || webpDataUrl;
+      } finally {
+        revokeOptimizedPreviewUrl(optimized.previewUrl);
+      }
+    } catch {
+      return await new Promise<string | null>((resolve) => {
+        const reader = new FileReader();
+        reader.onload = async () => {
+          if (typeof reader.result !== 'string') {
+            resolve(null);
+            return;
+          }
+          const compressed =
+            (await compressImageForFirestore(reader.result, 560, 0.72)) || reader.result;
+          resolve(compressed);
+        };
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(file);
+      });
+    }
+  };
+
   const handleCaptureFromCamera = async () => {
     const video = videoRef.current;
     if (!video || video.videoWidth === 0 || video.videoHeight === 0) {
@@ -260,12 +316,12 @@ export function ScannerScreen({
     if (!ctx) return;
 
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-    const rawDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+    const rawDataUrl = canvas.toDataURL('image/webp', 0.85);
     const dataUrl = (await compressImageForFirestore(rawDataUrl, 560, 0.72)) || rawDataUrl;
     const newItem = createScannedBatchItemFromPhoto({
       imageDataUrl: dataUrl,
       source: 'camera',
-      locationName: activeItem?.locationName || homeZones[0]?.name || 'Armario Principal',
+      locationName: activeItem?.locationName || homeZones[0]?.name || '',
       index: batchItems.length + 1,
     });
 
@@ -283,29 +339,26 @@ export function ScannerScreen({
     if (files.length === 0) return;
     setCameraError(null);
 
-    const defaultLocation =
-      activeItem?.locationName || homeZones[0]?.name || 'Armario Principal';
+    const defaultLocation = activeItem?.locationName || homeZones[0]?.name || '';
+    const baseIndex = batchItems.length;
 
     files.forEach((file, offset) => {
-      const reader = new FileReader();
-      reader.onload = async () => {
-        if (typeof reader.result !== 'string') return;
-        const compressed =
-          (await compressImageForFirestore(reader.result, 560, 0.72)) || reader.result;
+      void (async () => {
+        const compressed = await prepareScrubbedGarmentImage(file);
+        if (!compressed) return;
         const newItem = createScannedBatchItemFromPhoto({
           imageDataUrl: compressed,
           source,
           fileName: file.name,
           locationName: defaultLocation,
-          index: batchItems.length + offset + 1,
+          index: baseIndex + offset + 1,
         });
         setBatchItems((prev) => [newItem, ...prev]);
         if (offset === 0) {
           setSelectedKey(newItem.key);
         }
         void analyzePhotoForKey(newItem.key, compressed);
-      };
-      reader.readAsDataURL(file);
+      })();
     });
 
     e.target.value = '';
@@ -316,18 +369,15 @@ export function ScannerScreen({
     if (!file || !activeItem) return;
     const targetKey = activeItem.key;
 
-    const reader = new FileReader();
-    reader.onload = async () => {
-      if (typeof reader.result !== 'string') return;
-      const compressed =
-        (await compressImageForFirestore(reader.result, 560, 0.72)) || reader.result;
+    void (async () => {
+      const compressed = await prepareScrubbedGarmentImage(file);
+      if (!compressed) return;
       setPendingConfirm({
         kind: 'replace-photo',
         key: targetKey,
         imageDataUrl: compressed,
       });
-    };
-    reader.readAsDataURL(file);
+    })();
     e.target.value = '';
   };
 
@@ -377,7 +427,7 @@ export function ScannerScreen({
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
-    if (batchItems.length === 0) return;
+    if (!canSaveBatch) return;
     if (guestLimitReached || guestBatchOverflow) return;
     onSaveBatch(batchItems);
     setSavedBanner(true);
@@ -861,8 +911,8 @@ export function ScannerScreen({
           onChange={(nextFabric) => updateActiveItem({ fabric: nextFabric })}
           customOptionLabel={t.scanner.fabricCustomOption}
           customPlaceholder={t.scanner.fabricCustomPlaceholder}
+          emptyOptionLabel={t.scanner.fabricUnsetOption}
           itemKey={activeItem.key}
-          required
         />
 
         {/* 3. Category & Season */}
@@ -963,7 +1013,7 @@ export function ScannerScreen({
         </div>
 
         {/* 5. Physical / Virtual Location */}
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1.5">
           <label
             htmlFor="location-select"
             className="font-label-sm text-label-sm text-on-surface-variant px-0.5"
@@ -973,20 +1023,25 @@ export function ScannerScreen({
           <div className="relative w-full">
             <select
               id="location-select"
-              value={activeItem.locationName}
+              disabled={!hasWardrobeSpaces}
+              value={hasWardrobeSpaces ? activeItem.locationName : ''}
               onChange={(e) =>
                 updateActiveItem({
                   locationValue: e.target.value,
                   locationName: e.target.value,
                 })
               }
-              className="w-full h-11 pl-10 pr-10 rounded-xl bg-surface-container-low font-body-md text-body-md text-on-surface appearance-none outline-none focus:ring-2 focus:ring-secondary/40 cursor-pointer"
+              className="w-full h-11 pl-10 pr-10 rounded-xl bg-surface-container-low font-body-md text-body-md text-on-surface appearance-none outline-none focus:ring-2 focus:ring-secondary/40 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              {locationOptions.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
+              {!hasWardrobeSpaces ? (
+                <option value="">{t.scanner.noSpaceOption}</option>
+              ) : (
+                locationOptions.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))
+              )}
             </select>
             <span className="material-symbols-outlined material-symbol-filled text-[18px] text-on-tertiary-container absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
               location_on
@@ -995,6 +1050,41 @@ export function ScannerScreen({
               expand_more
             </span>
           </div>
+
+          {!hasWardrobeSpaces && (
+            <div
+              role="alert"
+              data-testid="scanner-no-spaces-alert"
+              className="rounded-xl bg-error-container/70 text-on-error-container px-3 py-2.5 flex flex-col gap-2"
+            >
+              <div className="flex items-start gap-2">
+                <span aria-hidden="true" className="material-symbols-outlined text-[18px] shrink-0 mt-0.5">
+                  warning
+                </span>
+                <div className="flex flex-col gap-0.5 min-w-0">
+                  <span className="font-label-md text-label-md">
+                    {t.scanner.noSpacesRequiredTitle}
+                  </span>
+                  <p className="font-body-sm text-[12px] leading-snug">
+                    {t.scanner.noSpacesRequiredDesc}
+                  </p>
+                </div>
+              </div>
+              {onNavigate && (
+                <button
+                  type="button"
+                  data-testid="scanner-create-space-btn"
+                  onClick={() => onNavigate('armario')}
+                  className="self-start h-9 px-3.5 rounded-lg bg-primary text-on-primary font-label-sm text-label-sm flex items-center gap-1.5 cursor-pointer"
+                >
+                  <span aria-hidden="true" className="material-symbols-outlined text-[16px]">
+                    add_home
+                  </span>
+                  <span>{t.scanner.createSpaceCta}</span>
+                </button>
+              )}
+            </div>
+          )}
         </div>
 
         {/* 6. SubLocation / Shelf Detail */}
@@ -1083,7 +1173,8 @@ export function ScannerScreen({
         {/* Bottom CTA */}
         <button
           type="submit"
-          disabled={guestLimitReached || guestBatchOverflow}
+          data-testid="scanner-save-btn"
+          disabled={!canSaveBatch || guestLimitReached || guestBatchOverflow}
           className={`w-full h-12 rounded-xl font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-md hover:opacity-95 active:scale-[0.99] transition-all mt-1 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
             savedBanner
               ? 'bg-primary text-on-primary'

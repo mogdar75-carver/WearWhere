@@ -1184,10 +1184,13 @@ export function SuitcaseScreen({
                               {g.name}
                             </span>
                             <span className="font-body-sm text-[11px] text-on-surface-variant truncate">
-                              {g.brand} · {g.category}
-                              {selectedLocation === ALL_SUITCASE_LOCATIONS
-                                ? ` · ${g.location}`
-                                : ''}
+                              {[
+                                g.brand,
+                                g.category,
+                                selectedLocation === ALL_SUITCASE_LOCATIONS ? g.location : '',
+                              ]
+                                .filter(Boolean)
+                                .join(' · ')}
                             </span>
                           </div>
                         </div>

@@ -64,7 +64,7 @@ export function resolveFabricPreset(fabric: string): {
 } {
   const normalized = fabric.trim().toLowerCase();
   if (!normalized) {
-    return { isCustom: false, selectValue: COMMON_FABRICS[0] };
+    return { isCustom: false, selectValue: '' };
   }
   const matched = COMMON_FABRICS.find((f) => f.toLowerCase() === normalized);
   if (matched) {
@@ -194,7 +194,7 @@ export function formatCpw(price: number, uses: number, suffix = '/uso'): string 
 export function parsePriceString(raw: string): number {
   const cleaned = raw.replace(/[^0-9.,]/g, '').replace(',', '.');
   const parsed = Number.parseFloat(cleaned);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : 45;
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
 }
 
 export function filterGarments(
@@ -527,15 +527,15 @@ export function createScannedBatchItemFromPhoto(params: {
         ? `Prenda capturada #${params.index}`
         : `Prenda subida #${params.index}`;
 
-  const location = params.locationName || 'Armario Principal';
+  const location = params.locationName?.trim() || '';
   const uniqueKey = `${params.source}-${Date.now()}-${params.index}`;
 
   return {
     id: `scan-${uniqueKey}`,
     key: uniqueKey,
     name,
-    brand: 'Mi Armario',
-    fabric: 'Algodón 100%',
+    brand: '',
+    fabric: '',
     aiTag:
       params.source === 'camera'
         ? 'Captura directa · Analizando prenda...'
@@ -549,7 +549,7 @@ export function createScannedBatchItemFromPhoto(params: {
     locationName: location,
     subLocation: '',
     season: 'Primavera/Verano',
-    price: '$55.00',
+    price: '0',
     uses: 0,
     image: params.imageDataUrl,
     alt: name,
@@ -761,11 +761,11 @@ export function applyGarmentUpdates(
       ? updates.name.trim()
       : garment.name;
   const nextBrand =
-    typeof updates.brand === 'string' && updates.brand.trim().length > 0
+    typeof updates.brand === 'string'
       ? updates.brand.trim()
       : garment.brand;
   const nextFabric =
-    typeof updates.fabric === 'string' && updates.fabric.trim().length > 0
+    typeof updates.fabric === 'string'
       ? updates.fabric.trim()
       : garment.fabric;
   const nextLocation =
@@ -1168,6 +1168,67 @@ export function buildStudioWardrobeCatalog(
     }));
 
   return [...fromWardrobe, ...curatedAdditions];
+}
+
+/**
+ * Builds drawer items for StudioScreen strictly from the user's own available wardrobe garments.
+ * Never injects unowned demo or curated placeholder garments.
+ */
+export function buildUserStudioDrawerItems(
+  garments: Garment[],
+  activeTab: GarmentCategory,
+  homeZones: Pick<HomeZone, 'name' | 'kind'>[] = []
+): DrawerGarment[] {
+  return garments
+    .filter(
+      (g) =>
+        g.category === activeTab &&
+        isGarmentAvailableForRecommendation(g, homeZones)
+    )
+    .map((g) => ({
+      id: `wb-${g.id}`,
+      name: g.name,
+      category: g.category,
+      slot: CATEGORY_TO_STUDIO_SLOT[g.category],
+      badge: `${g.category} · ${g.color}`,
+      colorTone: inferColorToneFromGarmentColor(g.color),
+      image: g.image,
+      alt: g.alt || g.name,
+    }));
+}
+
+/**
+ * Garments can only be saved when at least one wardrobe/physical/virtual space exists
+ * and every scanned garment is assigned to an existing space.
+ */
+export function canConfirmGarmentBatchSave(
+  batchItems: Pick<ScannerBatchItem, 'locationName'>[],
+  homeZones: Pick<HomeZone, 'name'>[]
+): boolean {
+  if (homeZones.length === 0 || batchItems.length === 0) return false;
+  const validZoneNames = new Set(
+    homeZones.map((zone) => zone.name.trim().toLowerCase()).filter(Boolean)
+  );
+  if (validZoneNames.size === 0) return false;
+  return batchItems.every((item) =>
+    validZoneNames.has((item.locationName || '').trim().toLowerCase())
+  );
+}
+
+/**
+ * In Virtual Try-On, "Save look to calendar" is enabled ONLY when the user has
+ * at least one saved look and has explicitly selected a saved look.
+ */
+export function canSaveTryOnLookToCalendar(params: {
+  savedLooks: Pick<SavedLook, 'id'>[];
+  selectedSavedLookId: string;
+  lookTab: 'saved' | 'wardrobe';
+}): boolean {
+  if (params.lookTab !== 'saved') return false;
+  if (params.savedLooks.length === 0) return false;
+  const targetId = params.selectedSavedLookId.trim();
+  if (!targetId) return false;
+  return params.savedLooks.some((look) => look.id === targetId);
 }
 
 export function sanitizeAiLookCompletionResponse(

@@ -845,7 +845,7 @@ export function AnalyticsScreen({
                       </span>
                     </div>
                     <span className="font-body-sm text-[11px] text-on-surface-variant truncate">
-                      {item.brand} · {item.date}
+                      {[item.brand, item.date].filter(Boolean).join(' · ')}
                     </span>
                     <div className="flex items-center gap-x-2.5 gap-y-0.5 flex-wrap text-[11px] pt-0.5 whitespace-nowrap">
                       <span className="text-on-surface-variant tabular-nums">

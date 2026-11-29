@@ -9,6 +9,7 @@ interface FabricSelectInputProps {
   id: string;
   label: string;
   value: string;
+  emptyOptionLabel?: string;
   customOptionLabel: string;
   customPlaceholder: string;
   onChange: (nextFabric: string) => void;
@@ -21,6 +22,7 @@ export function FabricSelectInput({
   id,
   label,
   value,
+  emptyOptionLabel = '—',
   customOptionLabel,
   customPlaceholder,
   onChange,
@@ -78,6 +80,7 @@ export function FabricSelectInput({
           onChange={handleSelectChange}
           className={`w-full ${inputHeightClass} pl-3 pr-8 rounded-xl bg-surface-container-low text-on-surface font-body-sm text-body-sm appearance-none outline-none focus:ring-2 focus:ring-secondary/40 cursor-pointer`}
         >
+          <option value="">{emptyOptionLabel}</option>
           {COMMON_FABRICS.map((fabric) => (
             <option key={fabric} value={fabric}>
               {fabric}

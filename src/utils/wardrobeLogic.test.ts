@@ -11,7 +11,10 @@ import {
   buildInventoryCsv,
   buildStudioWardrobeCatalog,
   buildTryOnCompareCandidates,
+  buildUserStudioDrawerItems,
   calculateColorHarmony,
+  canConfirmGarmentBatchSave,
+  canSaveTryOnLookToCalendar,
   calculateDisposalSummary,
   calculatePackingProgress,
   calculateTripDurationDays,
@@ -101,16 +104,23 @@ import {
   summarizeTripDailyWeather,
 } from './weather';
 
+import {
+  calculateScaledDimensions,
+  readJpegExifOrientation,
+} from './imageOptimizer';
+
 test('formatCpw calculates cost per wear safely', () => {
   assert.equal(formatCpw(96, 30), '$3.20/uso');
   assert.equal(formatCpw(185, 100), '$1.85/uso');
   assert.equal(formatCpw(45, 0), '$45.00/uso');
 });
 
-test('parsePriceString parses formatted currency strings', () => {
+test('parsePriceString parses formatted currency strings and defaults to 0 for empty or invalid input', () => {
   assert.equal(parsePriceString('$45.00'), 45);
   assert.equal(parsePriceString('$120,50'), 120.5);
-  assert.equal(parsePriceString('invalid'), 45);
+  assert.equal(parsePriceString('0'), 0);
+  assert.equal(parsePriceString(''), 0);
+  assert.equal(parsePriceString('invalid'), 0);
 });
 
 test('computeLocationCounts strictly matches real visible garments and virtual spaces', () => {
@@ -343,7 +353,7 @@ test('validateRegistrationForm validates Google/Apple post-login and Email sign-
   assert.equal(emailValid.valid, true);
 });
 
-test('createScannedBatchItemFromPhoto creates clean item for uploaded and camera photos', () => {
+test('createScannedBatchItemFromPhoto creates clean item with price=0, empty brand, unset fabric, and explicit space', () => {
   const uploaded = createScannedBatchItemFromPhoto({
     imageDataUrl: 'data:image/png;base64,abc',
     source: 'upload',
@@ -353,6 +363,9 @@ test('createScannedBatchItemFromPhoto creates clean item for uploaded and camera
   });
   assert.equal(uploaded.name, 'Abrigo lana camel');
   assert.equal(uploaded.locationName, 'Vestidor Invitados');
+  assert.equal(uploaded.brand, '');
+  assert.equal(uploaded.fabric, '');
+  assert.equal(uploaded.price, '0');
   assert.equal(uploaded.source, 'upload');
 
   const captured = createScannedBatchItemFromPhoto({
@@ -361,7 +374,10 @@ test('createScannedBatchItemFromPhoto creates clean item for uploaded and camera
     index: 5,
   });
   assert.equal(captured.name, 'Prenda capturada #5');
-  assert.equal(captured.locationName, 'Armario Principal');
+  assert.equal(captured.locationName, '');
+  assert.equal(captured.brand, '');
+  assert.equal(captured.fabric, '');
+  assert.equal(captured.price, '0');
   assert.equal(captured.source, 'camera');
 });
 
@@ -637,7 +653,15 @@ test('mapGoogleEventStartToDayKey handles all-day and timed Google Calendar even
   assert.match(timed.timeLabel, /^[0-9]{2}:[0-9]{2}$/);
 });
 
-test('resolveFabricPreset identifies common fabrics and flags mixed/custom blends', () => {
+test('resolveFabricPreset identifies unset fabric, common fabrics, and flags mixed/custom blends', () => {
+  assert.deepEqual(resolveFabricPreset(''), {
+    isCustom: false,
+    selectValue: '',
+  });
+  assert.deepEqual(resolveFabricPreset('   '), {
+    isCustom: false,
+    selectValue: '',
+  });
   assert.deepEqual(resolveFabricPreset('Algodón 100%'), {
     isCustom: false,
     selectValue: 'Algodón 100%',
@@ -2225,6 +2249,147 @@ test('createEmptyUserWorkspace, sanitizeOptionalFirestoreId, and shouldResetWork
     false
   );
 });
+
+test('buildUserStudioDrawerItems returns ONLY user-uploaded available garments for active category', () => {
+  assert.deepEqual(buildUserStudioDrawerItems([], 'Tops', INITIAL_HOME_ZONES), []);
+  assert.deepEqual(buildUserStudioDrawerItems([], 'Calzado', INITIAL_HOME_ZONES), []);
+  assert.deepEqual(buildUserStudioDrawerItems([], 'Accesorios', INITIAL_HOME_ZONES), []);
+
+  const userGarments = [
+    {
+      ...INITIAL_GARMENTS[2],
+      id: 'user-top-1',
+      name: 'Camisa Lino Propia',
+      category: 'Tops' as const,
+      location: 'Armario Principal',
+    },
+    {
+      ...INITIAL_GARMENTS[3],
+      id: 'user-top-laundry',
+      name: 'Camiseta en Lavandería',
+      category: 'Tops' as const,
+      location: 'Lavandería',
+    },
+  ];
+  const tops = buildUserStudioDrawerItems(userGarments, 'Tops', INITIAL_HOME_ZONES);
+  assert.equal(tops.length, 1);
+  assert.equal(tops[0].id, 'wb-user-top-1');
+  assert.equal(tops[0].name, 'Camisa Lino Propia');
+});
+
+test('canConfirmGarmentBatchSave requires at least one configured wardrobe/space assigned to every item', () => {
+  const itemWithoutSpace = createScannedBatchItemFromPhoto({
+    imageDataUrl: 'data:image/webp;base64,abc',
+    source: 'upload',
+    locationName: '',
+    index: 1,
+  });
+  const itemWithSpace = createScannedBatchItemFromPhoto({
+    imageDataUrl: 'data:image/webp;base64,abc',
+    source: 'upload',
+    locationName: 'Armario Dormitorio',
+    index: 1,
+  });
+  const zones = [
+    {
+      id: 'z-1',
+      name: 'Armario Dormitorio',
+      kind: 'armario' as const,
+      isDefault: false,
+      isVirtual: false,
+    },
+  ];
+
+  assert.equal(canConfirmGarmentBatchSave([itemWithoutSpace], []), false);
+  assert.equal(canConfirmGarmentBatchSave([itemWithSpace], []), false);
+  assert.equal(canConfirmGarmentBatchSave([], zones), false);
+  assert.equal(canConfirmGarmentBatchSave([itemWithoutSpace], zones), false);
+  assert.equal(
+    canConfirmGarmentBatchSave([{ ...itemWithSpace, locationName: 'Espacio Inexistente' }], zones),
+    false
+  );
+  assert.equal(canConfirmGarmentBatchSave([itemWithSpace], zones), true);
+});
+
+test('canSaveTryOnLookToCalendar enables calendar saving only when at least one saved look exists and is selected', () => {
+  const sampleLook = {
+    id: 'look-saved-1',
+    title: 'Look Oficina',
+    occasion: 'Oficina',
+    harmonyScore: 92,
+    savedAt: '2026-11-29T10:00:00.000Z',
+    items: [],
+  };
+
+  assert.equal(
+    canSaveTryOnLookToCalendar({
+      savedLooks: [],
+      selectedSavedLookId: '',
+      lookTab: 'saved',
+    }),
+    false
+  );
+  assert.equal(
+    canSaveTryOnLookToCalendar({
+      savedLooks: [sampleLook],
+      selectedSavedLookId: '',
+      lookTab: 'saved',
+    }),
+    false
+  );
+  assert.equal(
+    canSaveTryOnLookToCalendar({
+      savedLooks: [sampleLook],
+      selectedSavedLookId: sampleLook.id,
+      lookTab: 'wardrobe',
+    }),
+    false
+  );
+  assert.equal(
+    canSaveTryOnLookToCalendar({
+      savedLooks: [sampleLook],
+      selectedSavedLookId: sampleLook.id,
+      lookTab: 'saved',
+    }),
+    true
+  );
+});
+
+test('imageOptimizer pure helpers scale proportionally and parse EXIF orientation safely', () => {
+  assert.deepEqual(calculateScaledDimensions(4032, 3024, 1024), {
+    width: 1024,
+    height: 768,
+  });
+  assert.deepEqual(calculateScaledDimensions(1500, 3000, 1024), {
+    width: 512,
+    height: 1024,
+  });
+  assert.deepEqual(calculateScaledDimensions(640, 480, 1024), {
+    width: 640,
+    height: 480,
+  });
+
+  const pngStub = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).buffer;
+  assert.equal(readJpegExifOrientation(pngStub), 1);
+
+  const jpegBytes = new Uint8Array([
+    0xff, 0xd8, // SOI
+    0xff, 0xe1, // APP1
+    0x00, 0x22, // length = 34
+    0x45, 0x78, 0x69, 0x66, 0x00, 0x00, // "Exif\0\0"
+    0x49, 0x49, // Little endian "II"
+    0x2a, 0x00, // TIFF magic 42
+    0x08, 0x00, 0x00, 0x00, // IFD0 offset = 8
+    0x01, 0x00, // 1 entry
+    0x12, 0x01, // Tag 0x0112 (Orientation)
+    0x03, 0x00, // Type SHORT
+    0x01, 0x00, 0x00, 0x00, // Count 1
+    0x06, 0x00, 0x00, 0x00, // Value = 6 (Rotate 90 CW)
+    0x00, 0x00, 0x00, 0x00, // Next IFD = 0
+  ]);
+  assert.equal(readJpegExifOrientation(jpegBytes.buffer), 6);
+});
+
 
 
 
