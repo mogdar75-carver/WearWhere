@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { GoogleGenAI, Type } from '@google/genai';
+import cors from 'cors';
 import express from 'express';
 import rateLimit from 'express-rate-limit';
 import { getApp, getApps, initializeApp } from 'firebase-admin/app';
@@ -160,6 +161,8 @@ function buildStaticAllowedOrigins(): Set<string> {
     `http://127.0.0.1:${PORT}`,
     'http://localhost:3000',
     'http://127.0.0.1:3000',
+    'http://localhost:5173',
+    'https://wearwhere.ai.studio',
   ]);
 
   const candidates = [
@@ -181,7 +184,7 @@ function buildStaticAllowedOrigins(): Set<string> {
 
 function isAllowedCorsOrigin(
   originHeader: string,
-  req: express.Request,
+  req: cors.CorsRequest,
   staticAllowed: Set<string>
 ): boolean {
   const normalized = normalizeOrigin(originHeader);
@@ -207,42 +210,46 @@ function isAllowedCorsOrigin(
   return false;
 }
 
+class CorsOriginError extends Error {
+  readonly status = 403;
+  constructor(origin: string) {
+    super(`Origin not permitted by WearWhere CORS policy: ${origin}`);
+    this.name = 'CorsOriginError';
+  }
+}
+
 function createStrictCorsMiddleware(): express.RequestHandler {
   const staticAllowed = buildStaticAllowedOrigins();
-  return (req, res, next) => {
+  const corsHandler = cors((req, callback) => {
     const originHeader = req.headers.origin;
-    if (!originHeader) {
-      // Same-origin non-CORS or server-to-server requests without Origin header
-      if (req.method === 'OPTIONS') {
-        res.status(204).end();
-        return;
-      }
-      next();
-      return;
-    }
-
-    if (!isAllowedCorsOrigin(originHeader, req, staticAllowed)) {
-      res.status(403).json({
-        error: {
-          status: 'PERMISSION_DENIED',
-          message: 'Origin not permitted by WearWhere CORS policy.',
-        },
+    // Allow requests without Origin (same-origin, server-to-server, curl) or allowlisted origins
+    if (!originHeader || isAllowedCorsOrigin(originHeader, req, staticAllowed)) {
+      callback(null, {
+        origin: true,
+        credentials: true,
+        methods: ['GET', 'POST', 'OPTIONS'],
+        allowedHeaders: ['Content-Type', 'Authorization'],
+        maxAge: 600,
       });
       return;
     }
 
-    res.setHeader('Access-Control-Allow-Origin', originHeader);
-    res.setHeader('Vary', 'Origin');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-    res.setHeader('Access-Control-Max-Age', '600');
+    callback(new CorsOriginError(originHeader));
+  });
 
-    if (req.method === 'OPTIONS') {
-      res.status(204).end();
-      return;
-    }
-
-    next();
+  return (req, res, next) => {
+    corsHandler(req, res, (err) => {
+      if (err instanceof CorsOriginError) {
+        res.status(403).json({
+          error: {
+            status: 'PERMISSION_DENIED',
+            message: 'Origin not permitted by WearWhere CORS policy.',
+          },
+        });
+        return;
+      }
+      next(err);
+    });
   };
 }
 
@@ -832,6 +839,10 @@ async function startServer() {
       next(err);
     }
   );
+
+  app.get('/api/health', (_req, res) => {
+    res.json({ status: 'ok', service: 'WearWhere API' });
+  });
 
   const handleGeminiAnalyzeGarment: express.RequestHandler = async (req, res) => {
     const lang = normalizeLang(req.body?.language);
