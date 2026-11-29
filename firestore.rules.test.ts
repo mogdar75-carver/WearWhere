@@ -237,6 +237,9 @@ test(
           name: 'A'.repeat(101),
         })
       );
+
+      // 6. Authenticated User A can delete their own garment (completing full CRUD)
+      await assertSucceeds(deleteDoc(doc(userADb, 'garments', 'g-alpha-1')));
     } finally {
       if (testEnv) {
         await testEnv.cleanup();

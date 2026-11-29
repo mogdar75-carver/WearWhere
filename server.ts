@@ -1,6 +1,9 @@
 import 'dotenv/config';
 import { GoogleGenAI, Type } from '@google/genai';
 import express from 'express';
+import rateLimit from 'express-rate-limit';
+import { getApp, getApps, initializeApp } from 'firebase-admin/app';
+import { getAuth as getAdminAuth, type Auth as FirebaseAdminAuth } from 'firebase-admin/auth';
 import fs from 'fs';
 import helmet from 'helmet';
 import path from 'path';
@@ -43,12 +46,96 @@ const __dirname = path.dirname(__filename);
 const PORT = Number(process.env.PORT) || 3000;
 const GMP_ATTRIBUTION_ID = 'gmp_mcp_codeassist_v1_aistudio';
 const API_RATE_LIMIT_MAX_REQUESTS = 60;
+const GEMINI_ANALYZE_RATE_LIMIT_MAX_REQUESTS = 30;
 const API_RATE_LIMIT_WINDOW_MS = 60_000;
 
-interface RateLimitBucket {
-  count: number;
-  resetAt: number;
+interface AuthenticatedRequest extends express.Request {
+  authUid?: string;
 }
+
+let cachedAdminAuth: FirebaseAdminAuth | null = null;
+
+function resolveFirebaseProjectId(): string {
+  const envProjectId = (process.env.FIREBASE_PROJECT_ID || process.env.GOOGLE_CLOUD_PROJECT || '').trim();
+  if (envProjectId) return envProjectId;
+
+  try {
+    const configPath = path.resolve(__dirname, 'firebase-applet-config.json');
+    if (fs.existsSync(configPath)) {
+      const parsed = JSON.parse(fs.readFileSync(configPath, 'utf8')) as { projectId?: string };
+      if (
+        typeof parsed.projectId === 'string' &&
+        parsed.projectId.trim() &&
+        parsed.projectId.trim() !== 'remixed-project-id'
+      ) {
+        return parsed.projectId.trim();
+      }
+    }
+  } catch {
+    // Fallback handled below
+  }
+
+  return '';
+}
+
+function getFirebaseAdminAuth(): FirebaseAdminAuth | null {
+  if (cachedAdminAuth) return cachedAdminAuth;
+  const projectId = resolveFirebaseProjectId();
+  if (!projectId) return null;
+
+  // Verifying Firebase ID tokens with verifyIdToken(token) requires no IAM and works on every project.
+  const adminApp = getApps().length > 0 ? getApp() : initializeApp({ projectId });
+  cachedAdminAuth = getAdminAuth(adminApp);
+  return cachedAdminAuth;
+}
+
+const requireFirebaseAuth: express.RequestHandler = async (req, res, next) => {
+  const authHeader = typeof req.headers.authorization === 'string' ? req.headers.authorization.trim() : '';
+  if (!authHeader.startsWith('Bearer ')) {
+    res.status(401).json({
+      error: {
+        status: 'UNAUTHENTICATED',
+        message: 'Authentication required. Please sign in and send a valid Bearer token.',
+      },
+    });
+    return;
+  }
+
+  const idToken = authHeader.slice('Bearer '.length).trim();
+  if (!idToken || idToken.length > 4096) {
+    res.status(401).json({
+      error: {
+        status: 'UNAUTHENTICATED',
+        message: 'Malformed authentication token.',
+      },
+    });
+    return;
+  }
+
+  const adminAuth = getFirebaseAdminAuth();
+  if (!adminAuth) {
+    res.status(503).json({
+      error: {
+        status: 'FAILED_PRECONDITION',
+        message: 'Firebase Auth project configuration is unavailable on the server.',
+      },
+    });
+    return;
+  }
+
+  try {
+    const decodedToken = await adminAuth.verifyIdToken(idToken);
+    (req as AuthenticatedRequest).authUid = decodedToken.uid;
+    next();
+  } catch {
+    res.status(401).json({
+      error: {
+        status: 'UNAUTHENTICATED',
+        message: 'Invalid or expired authentication token. Please sign in again.',
+      },
+    });
+  }
+};
 
 function getMapsApiKey(): string {
   // Server-only secrets: never read VITE_* variables on the backend.
@@ -159,69 +246,25 @@ function createStrictCorsMiddleware(): express.RequestHandler {
   };
 }
 
-function extractClientIp(req: express.Request): string {
-  const forwarded = req.headers['x-forwarded-for'];
-  if (typeof forwarded === 'string' && forwarded.trim()) {
-    const first = forwarded.split(',')[0]?.trim();
-    if (first) return first;
-  }
-  return req.ip || req.socket.remoteAddress || 'unknown';
-}
-
 function createApiRateLimiter(
   maxRequests: number = API_RATE_LIMIT_MAX_REQUESTS,
   windowMs: number = API_RATE_LIMIT_WINDOW_MS
 ): express.RequestHandler {
-  const buckets = new Map<string, RateLimitBucket>();
-
-  const cleanupTimer = setInterval(() => {
-    const now = Date.now();
-    for (const [ip, bucket] of buckets.entries()) {
-      if (bucket.resetAt <= now) {
-        buckets.delete(ip);
-      }
-    }
-  }, windowMs);
-  cleanupTimer.unref();
-
-  return (req, res, next) => {
-    const now = Date.now();
-    const clientIp = extractClientIp(req);
-    const existing = buckets.get(clientIp);
-
-    if (!existing || existing.resetAt <= now) {
-      const freshBucket: RateLimitBucket = {
-        count: 1,
-        resetAt: now + windowMs,
-      };
-      buckets.set(clientIp, freshBucket);
-      res.setHeader('X-RateLimit-Limit', String(maxRequests));
-      res.setHeader('X-RateLimit-Remaining', String(Math.max(0, maxRequests - 1)));
-      res.setHeader('X-RateLimit-Reset', String(Math.ceil(freshBucket.resetAt / 1000)));
-      next();
-      return;
-    }
-
-    existing.count += 1;
-    const remaining = Math.max(0, maxRequests - existing.count);
-    res.setHeader('X-RateLimit-Limit', String(maxRequests));
-    res.setHeader('X-RateLimit-Remaining', String(remaining));
-    res.setHeader('X-RateLimit-Reset', String(Math.ceil(existing.resetAt / 1000)));
-
-    if (existing.count > maxRequests) {
-      const retryAfterSeconds = Math.max(1, Math.ceil((existing.resetAt - now) / 1000));
-      res.setHeader('Retry-After', String(retryAfterSeconds));
+  return rateLimit({
+    windowMs,
+    limit: maxRequests,
+    standardHeaders: 'draft-7',
+    legacyHeaders: true,
+    validate: { xForwardedForHeader: false },
+    handler: (_req, res) => {
       res.status(429).json({
         error: {
           status: 'RESOURCE_EXHAUSTED',
           message: 'Too many requests. Please wait a minute and try again.',
         },
       });
-      return;
-    }
-
-    next();
-  };
+    },
+  });
 }
 
 function normalizeLang(raw: unknown): LanguageCode {
@@ -920,8 +963,23 @@ async function startServer() {
     }
   };
 
-  app.post('/api/gemini/analyze-garment', handleGeminiAnalyzeGarment);
-  app.post('/api/analyze-garment', handleGeminiAnalyzeGarment);
+  const geminiAnalyzeRateLimiter = createApiRateLimiter(
+    GEMINI_ANALYZE_RATE_LIMIT_MAX_REQUESTS,
+    API_RATE_LIMIT_WINDOW_MS
+  );
+
+  app.post(
+    '/api/gemini/analyze-garment',
+    geminiAnalyzeRateLimiter,
+    requireFirebaseAuth,
+    handleGeminiAnalyzeGarment
+  );
+  app.post(
+    '/api/analyze-garment',
+    geminiAnalyzeRateLimiter,
+    requireFirebaseAuth,
+    handleGeminiAnalyzeGarment
+  );
 
   app.post('/api/complete-look', async (req, res) => {
     const lang = normalizeLang(req.body?.language);

@@ -22,6 +22,7 @@ import {
   getColorMeta,
   type GuestTrialStatus,
 } from '../utils/wardrobeLogic';
+import { auth } from '../services/firebase';
 import { FabricSelectInput } from './FabricSelectInput';
 import { ConfirmActionDialog } from './ConfirmActionDialog';
 
@@ -166,9 +167,25 @@ export function ScannerScreen({
     });
 
     try {
+      const currentUser = auth.currentUser;
+      const idToken = currentUser ? await currentUser.getIdToken() : null;
+      if (!idToken) {
+        const authRequiredMsg =
+          language === 'it'
+            ? 'Accedi per usare l’analisi IA automatica. Puoi comunque compilare e salvare il capo manualmente.'
+            : language === 'en'
+              ? 'Sign in to use automatic AI garment analysis. You can still fill in details manually.'
+              : 'Inicia sesión para usar el análisis IA automático. Aún puedes completar los datos manualmente.';
+        setScanErrors((prev) => ({ ...prev, [targetKey]: authRequiredMsg }));
+        return;
+      }
+
       const res = await fetch('/api/gemini/analyze-garment', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${idToken}`,
+        },
         body: JSON.stringify({ imageDataUrl, language }),
       });
 

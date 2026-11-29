@@ -105,6 +105,7 @@ import {
 } from './weather';
 
 import {
+  buildCleanFileName,
   calculateScaledDimensions,
   readJpegExifOrientation,
 } from './imageOptimizer';
@@ -2388,6 +2389,13 @@ test('imageOptimizer pure helpers scale proportionally and parse EXIF orientatio
     0x00, 0x00, 0x00, 0x00, // Next IFD = 0
   ]);
   assert.equal(readJpegExifOrientation(jpegBytes.buffer), 6);
+
+  assert.equal(
+    buildCleanFileName('../../My Photo — Summer (1).HEIC', 'image/webp'),
+    'my_photo_summer_1_scrubbed.webp'
+  );
+  assert.equal(buildCleanFileName('IMG_001.JPG', 'image/jpeg'), 'img_001_scrubbed.jpg');
+  assert.equal(buildCleanFileName('   ', 'image/webp'), 'garment_scrubbed.webp');
 });
 
 

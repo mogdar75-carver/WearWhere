@@ -8,6 +8,7 @@ export interface ImageOptimizationOptions {
 export interface OptimizedImageResult {
   blob: Blob;
   previewUrl: string;
+  cleanFileName: string;
 }
 
 export interface ScaledDimensions {
@@ -40,6 +41,25 @@ export function calculateScaledDimensions(
     width: Math.max(1, Math.round(safeW * ratio)),
     height: Math.max(1, Math.round(safeH * ratio)),
   };
+}
+
+/**
+ * Generates a sanitized, privacy-safe filename with an extension matching the output MIME type.
+ */
+export function buildCleanFileName(originalName: string, mimeType: string): string {
+  const ext = mimeType === 'image/webp' ? 'webp' : 'jpg';
+  const baseName = originalName
+    .split(/[\\/]/)
+    .pop()
+    ?.replace(/\.[^.]+$/, '')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-zA-Z0-9_-]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .toLowerCase()
+    .slice(0, 48);
+
+  return `${baseName || 'garment'}_scrubbed.${ext}`;
 }
 
 /**
@@ -326,7 +346,8 @@ export async function optimizeAndScrubImage(
     }
 
     const previewUrl = URL.createObjectURL(blob);
-    return { blob, previewUrl };
+    const cleanFileName = buildCleanFileName(file.name || 'garment', blob.type || 'image/webp');
+    return { blob, previewUrl, cleanFileName };
   } finally {
     if (bitmap && typeof bitmap.close === 'function') {
       bitmap.close();
