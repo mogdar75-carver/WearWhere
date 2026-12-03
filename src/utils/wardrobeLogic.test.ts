@@ -13,7 +13,9 @@ import {
   buildTryOnCompareCandidates,
   buildUserStudioDrawerItems,
   calculateColorHarmony,
+  canCompleteLookWithAi,
   canConfirmGarmentBatchSave,
+  canRunTryOnAiEvaluation,
   canSaveTryOnLookToCalendar,
   calculateDisposalSummary,
   calculatePackingProgress,
@@ -2396,6 +2398,16 @@ test('imageOptimizer pure helpers scale proportionally and parse EXIF orientatio
   );
   assert.equal(buildCleanFileName('IMG_001.JPG', 'image/jpeg'), 'img_001_scrubbed.jpg');
   assert.equal(buildCleanFileName('   ', 'image/webp'), 'garment_scrubbed.webp');
+});
+
+test('canCompleteLookWithAi and canRunTryOnAiEvaluation require explicit look or garment selection', () => {
+  assert.equal(canCompleteLookWithAi([]), false);
+  assert.equal(canCompleteLookWithAi([{ id: 'canvas-top-1' }]), true);
+
+  assert.equal(canRunTryOnAiEvaluation({ hasActivePhoto: false, chosenPiecesCount: 0 }), false);
+  assert.equal(canRunTryOnAiEvaluation({ hasActivePhoto: true, chosenPiecesCount: 0 }), false);
+  assert.equal(canRunTryOnAiEvaluation({ hasActivePhoto: false, chosenPiecesCount: 2 }), false);
+  assert.equal(canRunTryOnAiEvaluation({ hasActivePhoto: true, chosenPiecesCount: 1 }), true);
 });
 
 

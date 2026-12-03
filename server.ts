@@ -39,7 +39,7 @@ import {
   shiftDateRangeYears,
   summarizeTripDailyWeather,
 } from './src/utils/weather.ts';
-import { handleCatVtonTryOnRoute } from './src/server/catvton-service.ts';
+import { handleNanoBananaTryOnRoute } from './src/server/nano-banana-tryon.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1286,7 +1286,7 @@ async function startServer() {
     }
   });
 
-  app.post('/api/tryon', handleCatVtonTryOnRoute);
+  app.post('/api/tryon', geminiAnalyzeRateLimiter, handleNanoBananaTryOnRoute);
 
   app.post('/api/tryon-look-fit', async (req, res) => {
     const lang = normalizeLang(req.body?.language);

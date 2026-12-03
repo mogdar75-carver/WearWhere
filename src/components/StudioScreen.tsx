@@ -17,6 +17,7 @@ import {
   buildStudioWardrobeCatalog,
   buildUserStudioDrawerItems,
   calculateColorHarmony,
+  canCompleteLookWithAi,
   getSwatchColorHex,
   mergeAllOwnedSuggestionsIntoCanvas,
   mergeOwnedSuggestionIntoCanvas,
@@ -297,8 +298,10 @@ export function StudioScreen({
     setPendingConfirm(null);
   };
 
+  const canUseAiComplete = useMemo(() => canCompleteLookWithAi(canvasItems), [canvasItems]);
+
   const handleAiComplete = async () => {
-    if (aiLoading) return;
+    if (aiLoading || !canUseAiComplete) return;
     setAiLoading(true);
     setAiError(null);
 
@@ -857,23 +860,33 @@ export function StudioScreen({
 
           {/* Floating AI Action Button */}
           <div className="flex flex-col gap-3 -mt-2 z-20">
-            <button
-              type="button"
-              data-testid="studio-ai-complete-btn"
-              aria-busy={aiLoading}
-              disabled={aiLoading}
-              onClick={handleAiComplete}
-              className="w-full h-12 rounded-xl bg-secondary text-on-secondary font-label-lg text-label-lg flex items-center justify-center gap-space-sm shadow-md active:scale-[0.98] transition-transform disabled:opacity-75 cursor-pointer"
-            >
-              <span
-                className={`material-symbols-outlined text-[20px] ${
-                  aiLoading ? 'animate-spin' : ''
-                }`}
+            <div className="flex flex-col gap-1.5">
+              <button
+                type="button"
+                data-testid="studio-ai-complete-btn"
+                aria-busy={aiLoading}
+                disabled={aiLoading || !canUseAiComplete}
+                onClick={handleAiComplete}
+                className="w-full h-12 rounded-xl bg-secondary text-on-secondary font-label-lg text-label-lg flex items-center justify-center gap-space-sm shadow-md active:scale-[0.98] transition-all disabled:opacity-45 disabled:cursor-not-allowed disabled:active:scale-100 cursor-pointer"
               >
-                {aiLoading ? 'progress_activity' : 'auto_fix_high'}
-              </span>
-              <span>{aiLoading ? t.studio.aiCompleting : t.studio.aiComplete}</span>
-            </button>
+                <span
+                  className={`material-symbols-outlined text-[20px] ${
+                    aiLoading ? 'animate-spin' : ''
+                  }`}
+                >
+                  {aiLoading ? 'progress_activity' : 'auto_fix_high'}
+                </span>
+                <span>{aiLoading ? t.studio.aiCompleting : t.studio.aiComplete}</span>
+              </button>
+              {!canUseAiComplete && (
+                <p
+                  data-testid="studio-ai-complete-hint"
+                  className="font-body-sm text-[11px] text-on-surface-variant text-center px-2"
+                >
+                  {t.studio.aiCompleteRequiresSelectionHint}
+                </p>
+              )}
+            </div>
 
             {(aiError || aiResult) && (
               <section

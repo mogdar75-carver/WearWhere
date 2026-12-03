@@ -517,20 +517,28 @@ export function WardrobeScreen({
       </div>
 
       {/* Spaces, Closets & Virtual Rooms Grid (Zero Right-Edge Clipping) */}
-      <section aria-label={t.wardrobe.spacesTitle} className="flex flex-col gap-2.5">
+      <section aria-label={t.wardrobe.spacesTitle} className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-2">
           <h2 className="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">
             {t.wardrobe.spacesTitle}
           </h2>
-          <button
-            type="button"
-            aria-expanded={showCreateSpace}
-            onClick={() => setShowCreateSpace((prev) => !prev)}
-            className="px-2.5 py-1 rounded-full bg-secondary-fixed/60 text-on-secondary-fixed font-label-sm text-label-sm hover:bg-secondary-fixed transition-colors cursor-pointer shrink-0"
-          >
-            {t.wardrobe.addSpace}
-          </button>
+          <span className="font-label-sm text-label-sm text-on-surface-variant tabular-nums">
+            {homeZones.length}
+          </span>
         </div>
+
+        <button
+          type="button"
+          data-testid="wardrobe-add-space-btn"
+          aria-expanded={showCreateSpace}
+          onClick={() => setShowCreateSpace((prev) => !prev)}
+          className="w-full min-h-[48px] px-4 py-3 rounded-xl bg-secondary text-on-secondary font-label-lg text-[15px] font-semibold shadow-md hover:opacity-95 active:scale-[0.99] transition-all flex items-center justify-center gap-2.5 cursor-pointer"
+        >
+          <span aria-hidden="true" className="material-symbols-outlined text-[22px]">
+            {showCreateSpace ? 'close' : 'add_home_work'}
+          </span>
+          <span>{t.wardrobe.addSpace}</span>
+        </button>
 
         {showCreateSpace && (
           <form

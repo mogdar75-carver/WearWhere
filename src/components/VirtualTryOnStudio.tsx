@@ -1,8 +1,9 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type {
   CatVtonErrorCode,
   CatVtonRequestPayload,
   CatVtonTryOnResponse,
+  NanoBananaGarmentInput,
   TryOnProgressStage,
   TryOnStudioStatus,
 } from '../types/tryon';
@@ -18,6 +19,7 @@ export interface VirtualTryOnStudioProps {
   garmentName?: string;
   garmentCategory?: string;
   lookTitle?: string;
+  extraGarments?: NanoBananaGarmentInput[];
   quotaUsed: number;
   maxQuota?: number;
   onQuotaConsumed?: () => void;
@@ -37,6 +39,17 @@ const STAGE_ORDER: TryOnProgressStage[] = [
   'finalizing_look',
 ];
 
+async function maybeCompressDataUrl(imageUrl: string): Promise<string> {
+  if (imageUrl.startsWith('data:image/') && imageUrl.length > 900_000) {
+    try {
+      return await compressImageForFirestore(imageUrl, 1024, 0.86);
+    } catch {
+      return imageUrl;
+    }
+  }
+  return imageUrl;
+}
+
 export function VirtualTryOnStudio({
   language,
   personImage,
@@ -45,6 +58,7 @@ export function VirtualTryOnStudio({
   garmentName,
   garmentCategory,
   lookTitle,
+  extraGarments,
   quotaUsed,
   maxQuota = 5,
   onQuotaConsumed,
@@ -52,11 +66,14 @@ export function VirtualTryOnStudio({
   apiEndpoint = '/api/tryon',
 }: VirtualTryOnStudioProps) {
   const t = TRANSLATIONS[language];
+  const promptInputId = useId();
 
   const [status, setStatus] = useState<TryOnStudioStatus>('idle');
   const [progressStage, setProgressStage] =
     useState<TryOnProgressStage>('analyzing_garment');
   const [generatedImageUrl, setGeneratedImageUrl] = useState<string | null>(null);
+  const [assistantNote, setAssistantNote] = useState<string | null>(null);
+  const [customPrompt, setCustomPrompt] = useState<string>('');
   const [errorState, setErrorState] = useState<GenerationErrorState | null>(null);
   const [sliderPosition, setSliderPosition] = useState<number>(52);
   const [isDraggingSlider, setIsDraggingSlider] = useState<boolean>(false);
@@ -74,11 +91,12 @@ export function VirtualTryOnStudio({
     status !== 'uploading' &&
     status !== 'generating';
 
-  // Reset generated preview cleanly when source person or garment changes
+  // Reset generated preview cleanly when source person or primary garment changes
   useEffect(() => {
     setPersonImgFailed(false);
     setGeneratedImgFailed(false);
     setGeneratedImageUrl(null);
+    setAssistantNote(null);
     setErrorState(null);
     setStatus('idle');
     setSliderPosition(52);
@@ -93,17 +111,17 @@ export function VirtualTryOnStudio({
     };
   }, []);
 
-  // Cycle realistic multi-step generation indicators while CatVTON ZeroGPU runs
+  // Cycle realistic 3-step indicators while Nano Banana renders the look
   useEffect(() => {
     if (status !== 'generating') return;
 
     setProgressStage('analyzing_garment');
     const diffusionTimer = window.setTimeout(() => {
       setProgressStage('running_diffusion');
-    }, 1800);
+    }, 1600);
     const finalizingTimer = window.setTimeout(() => {
       setProgressStage('finalizing_look');
-    }, 6500);
+    }, 5200);
 
     return () => {
       window.clearTimeout(diffusionTimer);
@@ -114,9 +132,9 @@ export function VirtualTryOnStudio({
   const progressPercentage = useMemo(() => {
     if (status === 'uploading') return 14;
     if (status === 'generating') {
-      if (progressStage === 'analyzing_garment') return 32;
-      if (progressStage === 'running_diffusion') return 68;
-      return 91;
+      if (progressStage === 'analyzing_garment') return 35;
+      if (progressStage === 'running_diffusion') return 70;
+      return 92;
     }
     if (status === 'success') return 100;
     return 0;
@@ -129,155 +147,178 @@ export function VirtualTryOnStudio({
     return t.tryOn.catvtonStepFinalizing;
   }, [status, progressStage, t]);
 
-  const handleGenerateTryOn = useCallback(async () => {
-    if (!personImage || !garmentImage || remainingQuota <= 0) return;
+  const handleGenerateTryOn = useCallback(
+    async (mode: 'fresh' | 'edit' = 'fresh') => {
+      if (!personImage || !garmentImage || remainingQuota <= 0) return;
 
-    if (abortRef.current) {
-      abortRef.current.abort();
-    }
-    const controller = new AbortController();
-    abortRef.current = controller;
-
-    setErrorState(null);
-    setGeneratedImgFailed(false);
-    setStatus('uploading');
-
-    // Brief uploading preparation step before entering diffusion queue
-    await new Promise<void>((resolve) => {
-      window.setTimeout(resolve, 260);
-    });
-    let preparedPerson = personImage;
-    let preparedGarment = garmentImage;
-
-    try {
-      if (personImage.startsWith('data:image/') && personImage.length > 900_000) {
-        preparedPerson = await compressImageForFirestore(personImage, 1024, 0.86);
+      if (abortRef.current) {
+        abortRef.current.abort();
       }
-      if (garmentImage.startsWith('data:image/') && garmentImage.length > 900_000) {
-        preparedGarment = await compressImageForFirestore(garmentImage, 1024, 0.86);
-      }
-    } catch {
-      // Keep original image if browser canvas compression is unavailable
-    }
+      const controller = new AbortController();
+      abortRef.current = controller;
 
-    if (controller.signal.aborted) return;
+      const trimmedPrompt = customPrompt.trim();
+      const useEditBase =
+        mode === 'edit' && Boolean(generatedImageUrl) && trimmedPrompt.length > 0;
 
-    setStatus('generating');
+      setErrorState(null);
+      setGeneratedImgFailed(false);
+      setStatus('uploading');
 
-    const payload: CatVtonRequestPayload = {
-      personImage: preparedPerson,
-      garmentImage: preparedGarment,
-      garmentName,
-      garmentCategory,
-      numInferenceSteps: 30,
-      guidanceScale: 2.5,
-      seed: 42,
-    };
-
-    try {
-      const response = await fetch(apiEndpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-        signal: controller.signal,
+      await new Promise<void>((resolve) => {
+        window.setTimeout(resolve, 200);
       });
 
-      const rawText = await response.text().catch(() => '');
-      let data: CatVtonTryOnResponse | null = null;
-      if (rawText.trim()) {
-        try {
-          data = JSON.parse(rawText) as CatVtonTryOnResponse;
-        } catch {
-          data = null;
+      const preparedPerson = await maybeCompressDataUrl(personImage);
+      const preparedGarment = await maybeCompressDataUrl(garmentImage);
+      const preparedEditBase =
+        useEditBase && generatedImageUrl
+          ? await maybeCompressDataUrl(generatedImageUrl)
+          : undefined;
+
+      const preparedExtras: NanoBananaGarmentInput[] = [];
+      for (const extra of (extraGarments ?? []).slice(0, 3)) {
+        if (!extra?.image) continue;
+        const compressedImage = await maybeCompressDataUrl(extra.image);
+        preparedExtras.push({
+          ...extra,
+          image: compressedImage,
+        });
+      }
+
+      if (controller.signal.aborted) return;
+
+      setStatus('generating');
+
+      const payload: CatVtonRequestPayload = {
+        personImage: preparedPerson,
+        garmentImage: preparedGarment,
+        garmentName,
+        garmentCategory,
+        lookTitle,
+        extraGarments: preparedExtras.length > 0 ? preparedExtras : undefined,
+        customPrompt: trimmedPrompt.length > 0 ? trimmedPrompt : undefined,
+        editBaseImage: preparedEditBase,
+        imageSize: '1K',
+        language,
+      };
+
+      try {
+        const response = await fetch(apiEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          signal: controller.signal,
+        });
+
+        const rawText = await response.text().catch(() => '');
+        let data: CatVtonTryOnResponse | null = null;
+        if (rawText.trim()) {
+          try {
+            data = JSON.parse(rawText) as CatVtonTryOnResponse;
+          } catch {
+            data = null;
+          }
         }
-      }
 
-      if (!data) {
-        const fallbackCode: CatVtonErrorCode =
-          response.status === 413
-            ? 'INVALID_INPUT'
-            : response.status === 429
+        if (!data) {
+          const fallbackCode: CatVtonErrorCode =
+            response.status === 413
+              ? 'INVALID_INPUT'
+              : response.status === 429
+                ? 'RATE_LIMITED'
+                : response.status === 403
+                  ? 'API_KEY_INVALID'
+                  : response.status === 504 || response.status === 408
+                    ? 'ZEROGPU_TIMEOUT'
+                    : 'SPACE_UNAVAILABLE';
+          const fallbackMessage =
+            response.status === 413
+              ? t.tryOn.catvtonPayloadTooLarge
+              : response.status === 429 || response.status === 403
+                ? t.tryOn.catvtonRateLimitMsg
+                : response.status === 504 || response.status === 408
+                  ? t.tryOn.catvtonTimeoutMsg
+                  : t.tryOn.catvtonServerUnavailable;
+
+          setErrorState({
+            code: fallbackCode,
+            message: fallbackMessage,
+            retryable: response.status !== 413 && response.status !== 403,
+          });
+          setStatus('error');
+          return;
+        }
+
+        if (!response.ok || !data.ok) {
+          const rawErr = !data.ok && data.error ? data.error : null;
+          const errCode: CatVtonErrorCode =
+            rawErr?.code ??
+            (response.status === 429
               ? 'RATE_LIMITED'
-              : response.status === 504 || response.status === 408
-                ? 'ZEROGPU_TIMEOUT'
-                : 'SPACE_UNAVAILABLE';
-        const fallbackMessage =
-          response.status === 413
-            ? t.tryOn.catvtonPayloadTooLarge
-            : response.status === 429
+              : response.status === 403
+                ? 'API_KEY_INVALID'
+                : response.status === 504
+                  ? 'ZEROGPU_TIMEOUT'
+                  : response.status === 503
+                    ? 'SPACE_UNAVAILABLE'
+                    : 'GENERATION_FAILED');
+          const localizedMessage =
+            errCode === 'RATE_LIMITED' || errCode === 'API_KEY_MISSING' || errCode === 'API_KEY_INVALID'
               ? t.tryOn.catvtonRateLimitMsg
-              : response.status === 504 || response.status === 408
+              : errCode === 'ZEROGPU_TIMEOUT'
                 ? t.tryOn.catvtonTimeoutMsg
-                : t.tryOn.catvtonServerUnavailable;
+                : errCode === 'SPACE_UNAVAILABLE'
+                  ? t.tryOn.catvtonServerUnavailable
+                  : rawErr?.message || t.tryOn.catvtonServerUnavailable;
 
+          setErrorState({
+            code: errCode,
+            message: localizedMessage,
+            retryable: rawErr?.retryable ?? true,
+          });
+          setStatus('error');
+          return;
+        }
+
+        setGeneratedImageUrl(data.imageUrl);
+        setAssistantNote(data.assistantNote ?? null);
+        setSliderPosition(50);
+        setStatus('success');
+        onQuotaConsumed?.();
+        onGeneratedLook?.(data.imageUrl);
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          return;
+        }
         setErrorState({
-          code: fallbackCode,
-          message: fallbackMessage,
-          retryable: response.status !== 413,
+          code: 'SPACE_UNAVAILABLE',
+          message: t.tryOn.catvtonServerUnavailable,
+          retryable: true,
         });
         setStatus('error');
-        return;
       }
-
-      if (!response.ok || !data.ok) {
-        const rawErr = !data.ok && data.error ? data.error : null;
-        const errCode: CatVtonErrorCode =
-          rawErr?.code ??
-          (response.status === 429
-            ? 'RATE_LIMITED'
-            : response.status === 504
-              ? 'ZEROGPU_TIMEOUT'
-              : response.status === 503
-                ? 'SPACE_UNAVAILABLE'
-                : 'GENERATION_FAILED');
-        const localizedMessage =
-          errCode === 'RATE_LIMITED'
-            ? t.tryOn.catvtonRateLimitMsg
-            : errCode === 'ZEROGPU_TIMEOUT'
-              ? t.tryOn.catvtonTimeoutMsg
-              : errCode === 'SPACE_UNAVAILABLE'
-                ? t.tryOn.catvtonServerUnavailable
-                : rawErr?.message || t.tryOn.catvtonServerUnavailable;
-
-        setErrorState({
-          code: errCode,
-          message: localizedMessage,
-          retryable: rawErr?.retryable ?? true,
-        });
-        setStatus('error');
-        return;
-      }
-
-      setGeneratedImageUrl(data.imageUrl);
-      setSliderPosition(50);
-      setStatus('success');
-      onQuotaConsumed?.();
-      onGeneratedLook?.(data.imageUrl);
-    } catch (err) {
-      if (err instanceof DOMException && err.name === 'AbortError') {
-        return;
-      }
-      setErrorState({
-        code: 'SPACE_UNAVAILABLE',
-        message: t.tryOn.catvtonServerUnavailable,
-        retryable: true,
-      });
-      setStatus('error');
-    }
-  }, [
-    apiEndpoint,
-    garmentCategory,
-    garmentImage,
-    garmentName,
-    onGeneratedLook,
-    onQuotaConsumed,
-    personImage,
-    remainingQuota,
-    t.tryOn.catvtonPayloadTooLarge,
-    t.tryOn.catvtonRateLimitMsg,
-    t.tryOn.catvtonServerUnavailable,
-    t.tryOn.catvtonTimeoutMsg,
-  ]);
+    },
+    [
+      apiEndpoint,
+      customPrompt,
+      extraGarments,
+      garmentCategory,
+      garmentImage,
+      garmentName,
+      generatedImageUrl,
+      language,
+      lookTitle,
+      onGeneratedLook,
+      onQuotaConsumed,
+      personImage,
+      remainingQuota,
+      t.tryOn.catvtonPayloadTooLarge,
+      t.tryOn.catvtonRateLimitMsg,
+      t.tryOn.catvtonServerUnavailable,
+      t.tryOn.catvtonTimeoutMsg,
+    ]
+  );
 
   const updateSliderFromClientX = useCallback((clientX: number) => {
     const container = stageContainerRef.current;
@@ -310,6 +351,7 @@ export function VirtualTryOnStudio({
 
   const handleReset = () => {
     setGeneratedImageUrl(null);
+    setAssistantNote(null);
     setErrorState(null);
     setStatus('idle');
     setSliderPosition(52);
@@ -317,15 +359,22 @@ export function VirtualTryOnStudio({
 
   const isBusy = status === 'uploading' || status === 'generating';
   const hasComparisonResult = status === 'success' && Boolean(generatedImageUrl);
+  const canApplyPromptEdit =
+    hasComparisonResult && customPrompt.trim().length > 0 && canGenerate;
+  const showApiKeyHint =
+    errorState?.code === 'API_KEY_MISSING' ||
+    errorState?.code === 'API_KEY_INVALID' ||
+    errorState?.code === 'RATE_LIMITED';
 
   return (
     <section
       aria-label={t.tryOn.catvtonTitle}
       data-testid="catvton-studio"
       data-status={status}
+      data-engine="nano-banana"
       className="flex flex-col gap-3 w-full"
     >
-      {/* Top Bar: Studio Header & Free Daily Quota Readout (unboxed metadata style) */}
+      {/* Top Bar: Studio Header & Daily Quota Readout */}
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 max-w-[384px] mx-auto w-full px-0.5">
         <h2 className="font-title-md text-title-md text-on-surface leading-snug">
           {t.tryOn.catvtonTitle}
@@ -343,7 +392,7 @@ export function VirtualTryOnStudio({
         </div>
       </div>
 
-      {/* 3:4 Portrait Stage (768x1024 fashion photography aspect ratio) */}
+      {/* 3:4 Portrait Stage */}
       <div
         ref={stageContainerRef}
         data-testid="catvton-stage"
@@ -460,6 +509,11 @@ export function VirtualTryOnStudio({
                 {garmentName || lookTitle}
               </span>
             </div>
+            {extraGarments && extraGarments.length > 0 && (
+              <span className="font-label-sm text-[11px] text-on-surface-variant px-2 py-0.5 rounded-md bg-surface-container shrink-0">
+                +{extraGarments.length}
+              </span>
+            )}
           </div>
         )}
 
@@ -478,7 +532,6 @@ export function VirtualTryOnStudio({
               </span>
             </div>
 
-            {/* Smooth Animated Progress Bar */}
             <div className="w-full h-2 rounded-full bg-white/20 overflow-hidden">
               <div
                 style={{ width: `${progressPercentage}%` }}
@@ -486,7 +539,6 @@ export function VirtualTryOnStudio({
               />
             </div>
 
-            {/* 3-Step Checklist */}
             <div className="flex flex-col gap-1.5 text-[11px]">
               {STAGE_ORDER.map((stageKey, index) => {
                 const currentIdx =
@@ -526,7 +578,7 @@ export function VirtualTryOnStudio({
           </div>
         )}
 
-        {/* Fallback Error Overlay for ZeroGPU Rate Limit / Cold-Start Timeout */}
+        {/* Fallback Error Overlay */}
         {status === 'error' && errorState && (
           <div
             role="alert"
@@ -535,22 +587,27 @@ export function VirtualTryOnStudio({
           >
             <div className="w-12 h-12 rounded-2xl bg-error-container text-on-error-container flex items-center justify-center">
               <span aria-hidden="true" className="material-symbols-outlined text-[24px]">
-                {errorState.code === 'RATE_LIMITED' ? 'speed' : 'cloud_off'}
+                {showApiKeyHint ? 'vpn_key_alert' : 'cloud_off'}
               </span>
             </div>
-            <div className="flex flex-col gap-1 max-w-[280px]">
+            <div className="flex flex-col gap-1 max-w-[290px]">
               <h3 className="font-title-md text-title-md text-white">
                 {t.tryOn.catvtonRateLimitTitle}
               </h3>
               <p className="font-body-sm text-body-sm text-white/85 leading-relaxed">
                 {errorState.message}
               </p>
+              {showApiKeyHint && (
+                <p className="font-body-sm text-[11px] text-white/75 leading-snug pt-0.5">
+                  {t.tryOn.nanoBananaApiKeyHint}
+                </p>
+              )}
             </div>
             <div className="flex items-center gap-2 w-full max-w-[260px] pt-1">
               <button
                 type="button"
                 data-testid="catvton-retry-btn"
-                onClick={() => void handleGenerateTryOn()}
+                onClick={() => void handleGenerateTryOn('fresh')}
                 className="flex-1 min-h-[44px] px-4 rounded-xl bg-secondary text-on-secondary font-label-md text-label-md flex items-center justify-center gap-1.5 shadow-md hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer"
               >
                 <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
@@ -570,13 +627,88 @@ export function VirtualTryOnStudio({
         )}
       </div>
 
+      {/* Nano Banana Styling & Iterative Image Edit Prompt Controls */}
+      <div className="max-w-[384px] mx-auto w-full bg-surface-container-lowest rounded-xl p-3 shadow-sm flex flex-col gap-2">
+        <div className="flex items-center justify-between gap-2">
+          <label
+            htmlFor={promptInputId}
+            className="font-label-sm text-label-sm text-on-surface flex items-center gap-1.5"
+          >
+            <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-secondary">
+              edit_note
+            </span>
+            <span>{t.tryOn.nanoBananaPromptLabel}</span>
+          </label>
+          {customPrompt.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setCustomPrompt('')}
+              className="font-label-sm text-[11px] text-on-surface-variant hover:text-on-surface cursor-pointer"
+            >
+              ✕
+            </button>
+          )}
+        </div>
+
+        <textarea
+          id={promptInputId}
+          data-testid="vton-prompt-input"
+          rows={2}
+          maxLength={400}
+          value={customPrompt}
+          onChange={(e) => setCustomPrompt(e.target.value)}
+          disabled={isBusy}
+          placeholder={
+            hasComparisonResult
+              ? t.tryOn.nanoBananaEditPromptPlaceholder
+              : t.tryOn.nanoBananaPromptPlaceholder
+          }
+          className="w-full rounded-lg bg-surface-container-low px-3 py-2 font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant/75 border border-outline-variant/40 focus:outline-none focus:ring-2 focus:ring-secondary/45 resize-none disabled:opacity-60"
+        />
+
+        <div className="flex flex-wrap gap-1.5">
+          {t.tryOn.nanoBananaSuggestions.map((suggestion) => (
+            <button
+              key={suggestion}
+              type="button"
+              disabled={isBusy}
+              onClick={() => setCustomPrompt(suggestion)}
+              className="px-2.5 py-1 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface font-body-sm text-[11px] leading-tight transition-colors cursor-pointer disabled:opacity-50"
+            >
+              {suggestion}
+            </button>
+          ))}
+        </div>
+
+        {hasComparisonResult && assistantNote && (
+          <p className="font-body-sm text-[11px] text-on-surface-variant bg-surface-container-low rounded-lg px-2.5 py-1.5 leading-snug">
+            {assistantNote}
+          </p>
+        )}
+
+        {hasComparisonResult && (
+          <button
+            type="button"
+            data-testid="nano-banana-edit-btn"
+            disabled={!canApplyPromptEdit}
+            onClick={() => void handleGenerateTryOn('edit')}
+            className="w-full min-h-[40px] px-3 rounded-xl bg-secondary text-on-secondary font-label-md text-label-md flex items-center justify-center gap-1.5 shadow-sm hover:opacity-95 disabled:opacity-45 transition-all cursor-pointer"
+          >
+            <span aria-hidden="true" className="material-symbols-outlined text-[17px]">
+              brush
+            </span>
+            <span>{t.tryOn.nanoBananaApplyEditBtn}</span>
+          </button>
+        )}
+      </div>
+
       {/* Primary Action CTA Bar (>= 44px touch target) */}
       <div className="flex items-center gap-2 max-w-[384px] mx-auto w-full">
         <button
           type="button"
           data-testid="catvton-generate-btn"
           disabled={!canGenerate}
-          onClick={() => void handleGenerateTryOn()}
+          onClick={() => void handleGenerateTryOn('fresh')}
           className="flex-1 min-h-[48px] px-4 rounded-xl bg-primary text-on-primary font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-sm hover:opacity-95 disabled:opacity-50 active:scale-[0.99] transition-all cursor-pointer"
         >
           <span

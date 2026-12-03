@@ -2933,3 +2933,23 @@ export function shouldResetWorkspaceForRegistration(params: {
   const nextEmail = params.nextEmail.trim().toLowerCase();
   return prevEmail.length > 0 && nextEmail.length > 0 && prevEmail !== nextEmail;
 }
+
+/**
+ * Enables "Completar look con IA" only when the user has already selected
+ * at least one garment or loaded a saved look onto the canvas.
+ */
+export function canCompleteLookWithAi(canvasItems: Pick<CanvasGarment, 'id'>[]): boolean {
+  return Array.isArray(canvasItems) && canvasItems.length > 0;
+}
+
+/**
+ * Enables AI try-on / fit evaluation only when a user photo AND at least one
+ * saved look or selected garment piece are chosen.
+ */
+export function canRunTryOnAiEvaluation(params: {
+  hasActivePhoto: boolean;
+  chosenPiecesCount: number;
+}): boolean {
+  return Boolean(params.hasActivePhoto) && params.chosenPiecesCount > 0;
+}
+

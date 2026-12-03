@@ -18,6 +18,7 @@ import {
 } from '../utils/imageOptimizer';
 import {
   buildTryOnCompareCandidates,
+  canRunTryOnAiEvaluation,
   canSaveTryOnLookToCalendar,
   isNeutralVtonPhoto,
   resolveDefaultComparePair,
@@ -105,9 +106,7 @@ export function VirtualTryOnScreen({
     savedLooks.length > 0 ? 'saved' : 'wardrobe'
   );
   const [selectedSavedLookId, setSelectedSavedLookId] = useState<string>('');
-  const [selectedGarmentIds, setSelectedGarmentIds] = useState<string[]>(() =>
-    garments.slice(0, 2).map((g) => g.id)
-  );
+  const [selectedGarmentIds, setSelectedGarmentIds] = useState<string[]>([]);
 
   // Single AI fit evaluation & CatVTON generated output state
   const [aiLoading, setAiLoading] = useState(false);
@@ -167,16 +166,12 @@ export function VirtualTryOnScreen({
   }, [savedLooks, selectedSavedLookId]);
 
   useEffect(() => {
-    if (selectedGarmentIds.length === 0 && garments.length > 0) {
-      setSelectedGarmentIds(garments.slice(0, 2).map((g) => g.id));
-    } else {
-      const validIds = new Set(garments.map((g) => g.id));
-      const filtered = selectedGarmentIds.filter((id) => validIds.has(id));
-      if (filtered.length !== selectedGarmentIds.length) {
-        setSelectedGarmentIds(filtered);
-      }
-    }
-  }, [garments, selectedGarmentIds]);
+    const validIds = new Set(garments.map((g) => g.id));
+    setSelectedGarmentIds((prev) => {
+      const filtered = prev.filter((id) => validIds.has(id));
+      return filtered.length === prev.length ? prev : filtered;
+    });
+  }, [garments]);
 
   const stopCameraStream = () => {
     if (streamRef.current) {
@@ -1297,7 +1292,7 @@ export function VirtualTryOnScreen({
             )}
           </section>
 
-          {/* CatVTON Virtual Try-On Studio Stage (3:4 Portrait + Split Slider + Quota + Retry) */}
+          {/* Nano Banana Virtual Try-On Studio Stage (3:4 Portrait + Split Slider + Prompt Editing) */}
           <VirtualTryOnStudio
             language={language}
             personImage={activePhoto?.image ?? ''}
@@ -1306,6 +1301,16 @@ export function VirtualTryOnScreen({
             garmentName={primaryTryOnGarment?.name ?? chosenLookTitle}
             garmentCategory={primaryTryOnGarment?.category}
             lookTitle={chosenLookTitle}
+            extraGarments={chosenLookPieces
+              .filter((p) => p.id !== primaryTryOnGarment?.id)
+              .slice(0, 3)
+              .map((p) => ({
+                image: p.image,
+                name: p.name,
+                category: p.category,
+                color: p.color,
+                fabric: p.fabric,
+              }))}
             quotaUsed={quotaUsed}
             maxQuota={5}
             onQuotaConsumed={onIncrementQuota}
@@ -1445,22 +1450,38 @@ export function VirtualTryOnScreen({
           </section>
 
           {/* AI Multimodal Look Fit Evaluation CTA + Notice */}
-          <button
-            type="button"
-            data-testid="vton-analyze-fit-btn"
-            disabled={aiLoading || !activePhoto || chosenLookPieces.length === 0}
-            onClick={() => void handleAnalyzeFitWithAi()}
-            className="w-full h-12 rounded-xl bg-secondary text-on-secondary font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-sm hover:opacity-95 disabled:opacity-50 active:scale-[0.99] transition-all cursor-pointer"
-          >
-            <span
-              className={`material-symbols-outlined text-[20px] ${
-                aiLoading ? 'animate-spin' : 'material-symbol-filled'
-              }`}
+          <div className="flex flex-col gap-1.5">
+            <button
+              type="button"
+              data-testid="vton-analyze-fit-btn"
+              disabled={
+                aiLoading ||
+                !canRunTryOnAiEvaluation({
+                  hasActivePhoto: Boolean(activePhoto),
+                  chosenPiecesCount: chosenLookPieces.length,
+                })
+              }
+              onClick={() => void handleAnalyzeFitWithAi()}
+              className="w-full h-12 rounded-xl bg-secondary text-on-secondary font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-sm hover:opacity-95 disabled:opacity-45 disabled:cursor-not-allowed disabled:active:scale-100 active:scale-[0.99] transition-all cursor-pointer"
             >
-              {aiLoading ? 'progress_activity' : 'auto_awesome'}
-            </span>
-            <span>{aiLoading ? t.tryOn.analyzingFit : t.tryOn.analyzeFitBtn}</span>
-          </button>
+              <span
+                className={`material-symbols-outlined text-[20px] ${
+                  aiLoading ? 'animate-spin' : 'material-symbol-filled'
+                }`}
+              >
+                {aiLoading ? 'progress_activity' : 'auto_awesome'}
+              </span>
+              <span>{aiLoading ? t.tryOn.analyzingFit : t.tryOn.analyzeFitBtn}</span>
+            </button>
+            {chosenLookPieces.length === 0 && (
+              <p
+                data-testid="vton-analyze-fit-hint"
+                className="font-body-sm text-[11px] text-on-surface-variant text-center px-2"
+              >
+                {t.tryOn.analyzeFitRequiresSelectionHint}
+              </p>
+            )}
+          </div>
 
           {aiError && (
             <div
