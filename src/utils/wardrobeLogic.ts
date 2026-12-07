@@ -1952,6 +1952,125 @@ export function isGooglePopupIgnorableError(err: unknown): boolean {
   );
 }
 
+export function formatGoogleAuthErrorMessage(err: unknown, language: LanguageCode): string {
+  const code =
+    err && typeof err === 'object' && 'code' in err && typeof (err as { code?: unknown }).code === 'string'
+      ? (err as { code: string }).code.toLowerCase()
+      : '';
+  const msg =
+    err instanceof Error
+      ? err.message.toLowerCase()
+      : typeof err === 'string'
+        ? err.toLowerCase()
+        : '';
+
+  if (
+    code === 'auth/popup-closed-by-user' ||
+    code === 'auth/cancelled-popup-request' ||
+    msg.includes('popup-closed-by-user') ||
+    msg.includes('cancelled-popup-request')
+  ) {
+    if (language === 'it') {
+      return 'La finestra di accesso Google è stata chiusa prima di completare il login. Riprova e completa la selezione dell’account nella finestra popup.';
+    }
+    if (language === 'en') {
+      return 'The Google sign-in popup closed before finishing. Please try again and complete account selection in the popup.';
+    }
+    return 'La ventana de Google se cerró antes de completar el acceso. Inténtalo de nuevo y termina de elegir tu cuenta en la ventana emergente.';
+  }
+
+  if (code === 'auth/popup-blocked' || msg.includes('popup-blocked')) {
+    if (language === 'it') {
+      return 'Il browser ha bloccato il popup di Google. Consenti i popup per questo sito e riprova.';
+    }
+    if (language === 'en') {
+      return 'Your browser blocked the Google sign-in popup. Allow popups for this site and try again.';
+    }
+    return 'El navegador bloqueó la ventana emergente de Google. Permite los popups para este sitio e inténtalo de nuevo.';
+  }
+
+  if (code === 'auth/unauthorized-domain' || msg.includes('unauthorized-domain')) {
+    if (language === 'it') {
+      return 'Questo dominio non è autorizzato nelle impostazioni di Firebase Authentication.';
+    }
+    if (language === 'en') {
+      return 'This domain is not authorized in Firebase Authentication settings.';
+    }
+    return 'Este dominio no está autorizado en la configuración de Firebase Authentication.';
+  }
+
+  if (code === 'auth/network-request-failed' || msg.includes('network-request-failed')) {
+    if (language === 'it') {
+      return 'Errore di rete durante l’accesso con Google. Verifica la connessione e riprova.';
+    }
+    if (language === 'en') {
+      return 'Network error during Google sign-in. Check your connection and try again.';
+    }
+    return 'Error de red al iniciar sesión con Google. Comprueba tu conexión e inténtalo de nuevo.';
+  }
+
+  if (language === 'it') {
+    return 'Impossibile completare l’accesso con Google in questo momento. Riprova.';
+  }
+  if (language === 'en') {
+    return 'Could not complete Google sign-in right now. Please try again.';
+  }
+  return 'No se pudo iniciar sesión con Google. Inténtalo de nuevo.';
+}
+
+export function isGoogleCalendarInsufficientScopeError(
+  status: number,
+  bodyText: string
+): boolean {
+  if (status !== 403) return false;
+  const lower = bodyText.toLowerCase();
+  return (
+    lower.includes('insufficient authentication scopes') ||
+    lower.includes('insufficientpermissions') ||
+    lower.includes('access_token_scope_insufficient') ||
+    lower.includes('insufficient permission')
+  );
+}
+
+export function formatCalendarErrorMessage(
+  err: unknown,
+  language: LanguageCode
+): string {
+  const raw = err instanceof Error ? err.message : String(err ?? '');
+  const lower = raw.toLowerCase();
+  const status =
+    err && typeof err === 'object' && 'status' in err && typeof (err as { status?: unknown }).status === 'number'
+      ? (err as { status: number }).status
+      : 0;
+
+  if (
+    status === 403 &&
+    (lower.includes('insufficient') ||
+      lower.includes('scope') ||
+      lower.includes('permission'))
+  ) {
+    if (language === 'it') {
+      return 'Mancano i permessi di Google Calendar per questo account. Tocca "Riprendi sincronizzazione Google" e accetta l’accesso al calendario nella finestra di Google.';
+    }
+    if (language === 'en') {
+      return 'Google Calendar permissions are missing for this session. Tap "Resume Google sync" and grant Calendar access in the Google prompt.';
+    }
+    return 'Faltan permisos de Google Calendar en esta sesión. Pulsa "Reanudar sincronización con Google" y acepta el acceso al calendario en la ventana de Google.';
+  }
+
+  if (status === 401 || lower.includes('session expired')) {
+    if (language === 'it') {
+      return 'La sessione di Google Calendar è scaduta. Riconnetti il tuo account Google per sincronizzare.';
+    }
+    if (language === 'en') {
+      return 'Your Google Calendar session expired. Reconnect your Google account to sync.';
+    }
+    return 'La sesión de Google Calendar ha caducado. Vuelve a conectar tu cuenta de Google para sincronizar.';
+  }
+
+  return raw || 'Google Calendar error';
+}
+
 export function resolveGarmentIdsFromNames(
   garmentNames: string[],
   garments: Pick<Garment, 'id' | 'name'>[]

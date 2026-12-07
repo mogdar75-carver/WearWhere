@@ -22,6 +22,8 @@ import { TRANSLATIONS } from '../utils/i18n';
 import {
   buildCalendarEntryDraftFromSavedLook,
   buildCalendarMonthCacheKey,
+  formatCalendarErrorMessage,
+  formatGoogleAuthErrorMessage,
   getCalendarMonthDays,
   resolveGarmentIdsFromNames,
   resolvePreferredCalendarId,
@@ -53,6 +55,8 @@ interface CalendarScreenProps {
   onConnectGoogleCalendar: (options?: {
     loginHint?: string;
     forceAccountSelect?: boolean;
+    includeCalendarScopes?: boolean;
+    forceConsent?: boolean;
   }) => Promise<string | null>;
   onTokenExpired?: () => void;
   onDisconnectGoogleCalendar?: () => void;
@@ -259,16 +263,16 @@ export function CalendarScreen({
         }
       } catch (err) {
         if (err instanceof CalendarAuthError) {
-          setGcalError(err.message);
+          setGcalError(formatCalendarErrorMessage(err, language));
           onTokenExpiredRef.current?.();
         } else {
-          setGcalError(err instanceof Error ? err.message : 'Google Calendar error');
+          setGcalError(formatCalendarErrorMessage(err, language));
         }
       } finally {
         setGcalLoading(false);
       }
     },
-    [onUpdateGoogleCalendars, onSelectGoogleCalendarId, onCacheGoogleEvents]
+    [language, onUpdateGoogleCalendars, onSelectGoogleCalendarId, onCacheGoogleEvents]
   );
 
   // Fetch only when user already has an active token AND current (calendar, month) has never been loaded into App memory
@@ -286,13 +290,18 @@ export function CalendarScreen({
   const handleConnectGoogleClick = async (options?: {
     loginHint?: string;
     forceAccountSelect?: boolean;
+    forceConsent?: boolean;
   }) => {
     setGcalConnecting(true);
     setGcalError(null);
     try {
-      await onConnectGoogleCalendar(options);
+      await onConnectGoogleCalendar({
+        ...options,
+        includeCalendarScopes: true,
+        forceConsent: options?.forceConsent ?? true,
+      });
     } catch (err) {
-      setGcalError(err instanceof Error ? err.message : 'Google Sign-In failed');
+      setGcalError(formatGoogleAuthErrorMessage(err, language));
     } finally {
       setGcalConnecting(false);
     }
@@ -327,7 +336,7 @@ export function CalendarScreen({
       if (err instanceof CalendarAuthError && onTokenExpired) {
         onTokenExpired();
       }
-      setGcalError(err instanceof Error ? err.message : 'Failed to create event');
+      setGcalError(formatCalendarErrorMessage(err, language));
     } finally {
       setSyncingEntryId(null);
     }
@@ -369,7 +378,7 @@ export function CalendarScreen({
       if (err instanceof CalendarAuthError && onTokenExpired) {
         onTokenExpired();
       }
-      setGcalError(err instanceof Error ? err.message : 'Google Calendar action failed');
+      setGcalError(formatCalendarErrorMessage(err, language));
       setPendingConfirm(null);
     } finally {
       setConfirmBusy(false);

@@ -3,6 +3,7 @@ import type { LanguageCode, ScreenId } from '../types/wardrobe';
 import type { GuestTrialStatus } from '../utils/wardrobeLogic';
 import { TRANSLATIONS } from '../utils/i18n';
 import { BrandLogo } from './BrandLogo';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface AppShellProps {
   screen: ScreenId;
@@ -81,6 +82,7 @@ export function AppShell({
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
+                    <PWAInstallButton language={language} variant="header" />
                     <button
                       type="button"
                       aria-label="WearWhere Inicio"
@@ -130,6 +132,7 @@ export function AppShell({
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
+                    <PWAInstallButton language={language} variant="header" />
                     <button
                       type="button"
                       aria-label={t.headers.calendar}

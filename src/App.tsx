@@ -5,6 +5,7 @@ import { AnalyticsScreen } from './components/AnalyticsScreen';
 import { AppShell } from './components/AppShell';
 import { CalendarScreen } from './components/CalendarScreen';
 import { HomeScreen } from './components/HomeScreen';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { OnboardingScreen } from './components/OnboardingScreen';
 import { PreLoginSplashScreen } from './components/PreLoginSplashScreen';
 import { ProfileScreen } from './components/ProfileScreen';
@@ -98,6 +99,7 @@ import {
   createStoredEmailAccount,
   createUploadedVtonPhoto,
   deriveGoogleProfileFromFirebaseUser,
+  formatGoogleAuthErrorMessage,
   getGuestTrialStatus,
   getPendingCalendarLookConfirmations,
   getPendingTripUsageConfirmations,
@@ -857,13 +859,13 @@ export default function App() {
       gcalDisconnectedRef.current = false;
       writeGcalDisconnectedFlag(false);
       setFirebaseUser(res.user);
-      if (res.accessToken) {
+      if (res.hasCalendarScopes && res.accessToken) {
         setCalendarAccessToken(res.accessToken);
       }
       setAuthProvider('google');
 
       const linkedEmail = res.user.email?.trim() || '';
-      if (linkedEmail && res.accessToken) {
+      if (linkedEmail) {
         setConnectedGoogleProfile((prev) => ({
           email: linkedEmail,
           displayName: res.user.displayName?.trim() || linkedEmail.split('@')[0] || linkedEmail,
@@ -904,9 +906,7 @@ export default function App() {
       }
       navigateTo(alreadyRegistered ? 'inicio' : 'registro');
     } catch (err) {
-      setAuthError(
-        err instanceof Error ? err.message : 'No se pudo iniciar sesión con Google.'
-      );
+      setAuthError(formatGoogleAuthErrorMessage(err, language));
     } finally {
       setGoogleSigningIn(false);
     }
@@ -916,12 +916,14 @@ export default function App() {
     loginHint?: string;
     forceAccountSelect?: boolean;
     suppressErrorLog?: boolean;
+    includeCalendarScopes?: boolean;
+    forceConsent?: boolean;
   }): Promise<string | null> => {
     const res = await googleSignIn(options);
     gcalDisconnectedRef.current = false;
     writeGcalDisconnectedFlag(false);
     setFirebaseUser(res.user);
-    if (res.accessToken) {
+    if (res.hasCalendarScopes && res.accessToken) {
       setCalendarAccessToken(res.accessToken);
     }
     setAuthProvider('google');
@@ -954,7 +956,7 @@ export default function App() {
       email: prev.email.trim() || res.user.email || '',
     }));
     markSignedInSession();
-    return res.accessToken;
+    return res.hasCalendarScopes ? res.accessToken : null;
   };
 
   const handleSelectGoogleCalendarId = useCallback(
@@ -2188,7 +2190,13 @@ export default function App() {
             onUpdateGoogleCalendars={setGoogleCalendars}
             onSelectGoogleCalendarId={handleSelectGoogleCalendarId}
             onCacheGoogleEvents={handleCacheGoogleEvents}
-            onConnectGoogleCalendar={handleConnectGoogleAccount}
+            onConnectGoogleCalendar={(opts) =>
+              handleConnectGoogleAccount({
+                ...opts,
+                includeCalendarScopes: true,
+                forceConsent: opts?.forceConsent ?? true,
+              })
+            }
             onTokenExpired={handleGoogleCalendarTokenExpired}
             onDisconnectGoogleCalendar={handleDisconnectGoogleCalendar}
             onAddEntry={handleAddCalendarEntry}
@@ -2280,6 +2288,8 @@ export default function App() {
         onConfirmTripUsage={handleConfirmTripUsage}
         onSnooze={handleSnoozeUsageReview}
       />
+
+      <OfflineIndicator language={language} />
     </>
   );
 }

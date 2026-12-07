@@ -15,6 +15,7 @@ import {
   type Firestore,
 } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
+import { isGooglePopupIgnorableError } from '../utils/wardrobeLogic';
 
 type ConfigWithOptionalDb = typeof firebaseConfig & {
   firestoreDatabaseId?: string;
@@ -50,38 +51,31 @@ export function isFirestoreOfflineError(error: unknown): boolean {
 }
 
 export const GOOGLE_CALENDAR_SCOPES = [
-  'https://www.googleapis.com/auth/calendar',
-  'https://www.googleapis.com/auth/calendar.acls',
-  'https://www.googleapis.com/auth/calendar.acls.readonly',
-  'https://www.googleapis.com/auth/calendar.app.created',
-  'https://www.googleapis.com/auth/calendar.calendarlist',
-  'https://www.googleapis.com/auth/calendar.calendarlist.readonly',
-  'https://www.googleapis.com/auth/calendar.calendars',
-  'https://www.googleapis.com/auth/calendar.calendars.readonly',
-  'https://www.googleapis.com/auth/calendar.events',
-  'https://www.googleapis.com/auth/calendar.events.freebusy',
-  'https://www.googleapis.com/auth/calendar.events.owned',
-  'https://www.googleapis.com/auth/calendar.events.owned.readonly',
-  'https://www.googleapis.com/auth/calendar.events.public.readonly',
-  'https://www.googleapis.com/auth/calendar.events.readonly',
-  'https://www.googleapis.com/auth/calendar.freebusy',
   'https://www.googleapis.com/auth/calendar.readonly',
-  'https://www.googleapis.com/auth/calendar.settings.readonly',
+  'https://www.googleapis.com/auth/calendar.events',
 ] as const;
 
 function createGoogleCalendarProvider(options?: {
   loginHint?: string;
   forceAccountSelect?: boolean;
+  includeCalendarScopes?: boolean;
+  forceConsent?: boolean;
 }): GoogleAuthProvider {
   const provider = new GoogleAuthProvider();
-  for (const scope of GOOGLE_CALENDAR_SCOPES) {
-    provider.addScope(scope);
+  if (options?.includeCalendarScopes) {
+    for (const scope of GOOGLE_CALENDAR_SCOPES) {
+      provider.addScope(scope);
+    }
   }
   const params: Record<string, string> = {};
   if (options?.loginHint) {
     params.login_hint = options.loginHint;
   }
-  if (options?.forceAccountSelect !== false) {
+  if (options?.forceAccountSelect !== false && options?.forceConsent) {
+    params.prompt = 'select_account consent';
+  } else if (options?.forceConsent) {
+    params.prompt = 'consent';
+  } else if (options?.forceAccountSelect !== false) {
     params.prompt = 'select_account';
   }
   if (Object.keys(params).length > 0) {
@@ -180,24 +174,33 @@ export async function googleSignIn(options?: {
   loginHint?: string;
   forceAccountSelect?: boolean;
   suppressErrorLog?: boolean;
+  includeCalendarScopes?: boolean;
+  forceConsent?: boolean;
 }): Promise<{
   user: User;
   accessToken: string | null;
+  hasCalendarScopes: boolean;
 }> {
   try {
     isSigningIn = true;
+    const includeCalendarScopes = Boolean(options?.includeCalendarScopes);
     const provider = createGoogleCalendarProvider(options);
     const result = await signInWithPopup(auth, provider);
     const credential = GoogleAuthProvider.credentialFromResult(result);
-    if (credential?.accessToken) {
-      cachedAccessToken = credential.accessToken;
+    const calendarToken =
+      includeCalendarScopes && credential?.accessToken ? credential.accessToken : null;
+    if (calendarToken) {
+      cachedAccessToken = calendarToken;
+    } else if (includeCalendarScopes) {
+      cachedAccessToken = null;
     }
     return {
       user: result.user,
-      accessToken: cachedAccessToken,
+      accessToken: calendarToken,
+      hasCalendarScopes: Boolean(calendarToken),
     };
   } catch (error) {
-    if (!options?.suppressErrorLog) {
+    if (!options?.suppressErrorLog && !isGooglePopupIgnorableError(error)) {
       console.error('Sign in error:', error);
     }
     throw error;

@@ -34,8 +34,10 @@ import {
   deriveGoogleProfileFromFirebaseUser,
   filterGarments,
   findPastLooksForSamePeriod,
+  formatCalendarErrorMessage,
   formatCpw,
   formatGarmentSeasonLabel,
+  formatGoogleAuthErrorMessage,
   getAvailableGarmentsForLocation,
   getCalendarMonthDays,
   getColorMeta,
@@ -49,6 +51,7 @@ import {
   isGarmentAvailableForRecommendation,
   isGarmentOutOfSeason,
   isGoogleAuthenticatedFirebaseUser,
+  isGoogleCalendarInsufficientScopeError,
   isGooglePopupIgnorableError,
   isNeutralVtonPhoto,
   isTripPast,
@@ -1589,6 +1592,20 @@ test('deriveGoogleProfileFromFirebaseUser, resolveConnectedCalendarLoginHint, an
   assert.equal(isGooglePopupIgnorableError({ code: 'auth/popup-closed-by-user' }), true);
   assert.equal(isGooglePopupIgnorableError(new Error('Firebase: Error (auth/cancelled-popup-request).')), true);
   assert.equal(isGooglePopupIgnorableError(new Error('Network error')), false);
+
+  // Localized user-facing auth error formatting
+  assert.match(
+    formatGoogleAuthErrorMessage(new Error('Firebase: Error (auth/popup-closed-by-user).'), 'it'),
+    /popup|finestra/i
+  );
+  assert.match(
+    formatGoogleAuthErrorMessage({ code: 'auth/popup-blocked' }, 'es'),
+    /emergente|popup/i
+  );
+  assert.match(
+    formatGoogleAuthErrorMessage({ code: 'auth/network-request-failed' }, 'en'),
+    /network/i
+  );
 });
 
 test('buildCalendarEntryDraftFromSavedLook maps saved look items, occasions, and wardrobe IDs cleanly', () => {
@@ -2408,6 +2425,31 @@ test('canCompleteLookWithAi and canRunTryOnAiEvaluation require explicit look or
   assert.equal(canRunTryOnAiEvaluation({ hasActivePhoto: true, chosenPiecesCount: 0 }), false);
   assert.equal(canRunTryOnAiEvaluation({ hasActivePhoto: false, chosenPiecesCount: 2 }), false);
   assert.equal(canRunTryOnAiEvaluation({ hasActivePhoto: true, chosenPiecesCount: 1 }), true);
+});
+
+test('isGoogleCalendarInsufficientScopeError and formatCalendarErrorMessage detect 403 scope errors accurately', () => {
+  const raw403Body = JSON.stringify({
+    error: {
+      code: 403,
+      message: 'Request had insufficient authentication scopes.',
+      errors: [{ message: 'Insufficient Permission', reason: 'insufficientPermissions' }],
+    },
+  });
+
+  assert.equal(isGoogleCalendarInsufficientScopeError(403, raw403Body), true);
+  assert.equal(isGoogleCalendarInsufficientScopeError(401, raw403Body), false);
+  assert.equal(isGoogleCalendarInsufficientScopeError(403, 'Not Found'), false);
+
+  const scopeErr = Object.assign(
+    new Error('Google Calendar permissions missing (insufficient authentication scopes).'),
+    { status: 403 }
+  );
+  assert.match(formatCalendarErrorMessage(scopeErr, 'it'), /Mancano i permessi di Google Calendar/);
+  assert.match(formatCalendarErrorMessage(scopeErr, 'es'), /Faltan permisos de Google Calendar/);
+  assert.match(formatCalendarErrorMessage(scopeErr, 'en'), /Google Calendar permissions are missing/);
+
+  const expiredErr = Object.assign(new Error('Google Calendar session expired.'), { status: 401 });
+  assert.match(formatCalendarErrorMessage(expiredErr, 'it'), /sessione di Google Calendar è scaduta/);
 });
 
 

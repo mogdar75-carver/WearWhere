@@ -3,7 +3,10 @@ import type {
   GoogleCalendarEvent,
   GoogleCalendarItem,
 } from '../types/wardrobe';
-import { mapGoogleEventStartToDayKey } from '../utils/wardrobeLogic';
+import {
+  isGoogleCalendarInsufficientScopeError,
+  mapGoogleEventStartToDayKey,
+} from '../utils/wardrobeLogic';
 
 const CALENDAR_API_BASE = 'https://www.googleapis.com/calendar/v3';
 
@@ -36,6 +39,12 @@ async function calendarFetch<T>(
 
   if (res.status === 403) {
     const errBody = await res.text().catch(() => '');
+    if (isGoogleCalendarInsufficientScopeError(403, errBody)) {
+      throw new CalendarAuthError(
+        'Google Calendar permissions missing (insufficient authentication scopes). Please reconnect and grant Calendar access.',
+        403
+      );
+    }
     throw new Error(
       `Google Calendar permission error (403): ${errBody.slice(0, 180) || 'Access denied for this calendar'}`
     );

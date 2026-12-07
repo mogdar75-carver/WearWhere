@@ -14,6 +14,7 @@ import { compressImageForFirestore } from '../utils/imageCompression';
 import { buildInventoryCsv } from '../utils/wardrobeLogic';
 import { GoogleSignInButton } from './GoogleSignInButton';
 import { ConfirmActionDialog } from './ConfirmActionDialog';
+import { PWAInstallButton } from './PWAInstallButton';
 
 type PendingProfileConfirm =
   | { kind: 'update-avatar'; avatarUrl: string }
@@ -562,6 +563,9 @@ export function ProfileScreen({
           <span>{t.profile.addCustomZone}</span>
         </button>
       </section>
+
+      {/* PWA Mobile Install Card */}
+      <PWAInstallButton language={language} variant="card" />
 
       {/* Settings Section */}
       <section className="bg-surface-container-lowest rounded-2xl p-space-xs shadow-sm flex flex-col gap-1">

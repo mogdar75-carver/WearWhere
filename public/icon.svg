@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="112" fill="#FAF9F6" />
+  <!-- Left indigo half of location pin -->
+  <path
+    d="M256 420 L132 276 A138 138 0 0 1 206 106"
+    fill="none"
+    stroke="#4B41E1"
+    stroke-width="26"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Right charcoal half of location pin -->
+  <path
+    d="M306 106 A138 138 0 0 1 380 276 L256 420"
+    fill="none"
+    stroke="#1A1C1A"
+    stroke-width="26"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Hanger hook -->
+  <path
+    d="M236 108 A28 28 0 1 1 268 134 C260 137 256 144 256 154 L256 168"
+    fill="none"
+    stroke="#4B41E1"
+    stroke-width="24"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Hanger left shoulder + crossbar -->
+  <path
+    d="M256 168 L142 260 L256 260"
+    fill="none"
+    stroke="#4B41E1"
+    stroke-width="24"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Hanger right shoulder + crossbar -->
+  <path
+    d="M256 168 L370 260 L256 260"
+    fill="none"
+    stroke="#1A1C1A"
+    stroke-width="24"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Inner upward chevron accent -->
+  <path
+    d="M192 254 L256 204"
+    fill="none"
+    stroke="#4B41E1"
+    stroke-width="20"
+    stroke-linecap="round"
+  />
+  <path
+    d="M256 204 L320 254"
+    fill="none"
+    stroke="#1A1C1A"
+    stroke-width="20"
+    stroke-linecap="round"
+  />
+</svg>

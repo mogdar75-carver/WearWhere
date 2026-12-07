@@ -783,11 +783,12 @@ async function startServer() {
   app.set('trust proxy', 1);
   app.disable('x-powered-by');
 
-  // Hardened HTTP security headers compatible with Vite dev mode and AI Studio iframe preview
+  // Hardened HTTP security headers compatible with Vite dev mode, Firebase signInWithPopup, and AI Studio iframe preview
   app.use(
     helmet({
       contentSecurityPolicy: false,
       crossOriginEmbedderPolicy: false,
+      crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
       crossOriginResourcePolicy: { policy: 'cross-origin' },
       frameguard: false,
     })

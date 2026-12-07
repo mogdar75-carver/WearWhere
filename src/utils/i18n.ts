@@ -683,6 +683,22 @@ export interface Translations {
     scannerLimitCta: string;
     scannerBatchOverflow: (remaining: number) => string;
   };
+  pwa: {
+    installBtnShort: string;
+    installCardTitle: string;
+    installCardDesc: string;
+    installCardAction: string;
+    guideAction: string;
+    installedBadge: string;
+    guideTitle: string;
+    androidStep1: string;
+    androidStep2: string;
+    iosStep1: string;
+    iosStep2: string;
+    standaloneNote: string;
+    closeGuide: string;
+    offlineBanner: string;
+  };
 }
 
 export const TRANSLATIONS: Record<LanguageCode, Translations> = {
@@ -1380,6 +1396,22 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       scannerBatchOverflow: (remaining) =>
         `Solo te ${remaining === 1 ? 'queda 1 prenda gratuita' : `quedan ${remaining} prendas gratuitas`} en modo invitado. Quita las sobrantes o regístrate.`,
     },
+    pwa: {
+      installBtnShort: 'Instalar',
+      installCardTitle: 'Instalar app en el móvil (Android / iOS)',
+      installCardDesc: 'Añade WearWhere a tu pantalla de inicio en pantalla completa sin barra del navegador y con caché offline.',
+      installCardAction: 'Instalar app',
+      guideAction: 'Cómo instalar',
+      installedBadge: 'App instalada',
+      guideTitle: 'Instalar WearWhere como app',
+      androidStep1: '1. En Chrome para Android, abre el menú ⋮ (arriba a la derecha).',
+      androidStep2: '2. Pulsa "Instalar aplicación" o "Añadir a la pantalla de inicio".',
+      iosStep1: '1. En Safari para iPhone/iPad, pulsa el botón Compartir.',
+      iosStep2: '2. Desplázate y pulsa "Añadir a la pantalla de inicio".',
+      standaloneNote: 'Se abrirá a pantalla completa manteniendo activos el servidor, la IA y tu armario offline.',
+      closeGuide: 'Cerrar',
+      offlineBanner: 'Modo sin conexión — Usando datos en caché local.',
+    },
   },
   en: {
     nav: {
@@ -2075,6 +2107,22 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       scannerBatchOverflow: (remaining) =>
         `Only ${remaining} free guest ${remaining === 1 ? 'slot' : 'slots'} remaining. Remove extra items or sign up.`,
     },
+    pwa: {
+      installBtnShort: 'Install',
+      installCardTitle: 'Install app on Android / Mobile',
+      installCardDesc: 'Add WearWhere to your home screen for fullscreen standalone launch and offline cache.',
+      installCardAction: 'Install App',
+      guideAction: 'Install steps',
+      installedBadge: 'Installed app',
+      guideTitle: 'Install WearWhere on your phone',
+      androidStep1: '1. In Chrome on Android, tap the ⋮ menu at the top right.',
+      androidStep2: '2. Tap "Install app" or "Add to Home screen".',
+      iosStep1: '1. In Safari on iPhone/iPad, tap the Share button.',
+      iosStep2: '2. Scroll down and tap "Add to Home Screen".',
+      standaloneNote: 'Launches fullscreen without browser chrome while keeping backend, AI, and offline cache active.',
+      closeGuide: 'Close',
+      offlineBanner: 'Offline Mode — Cached wardrobe data is active.',
+    },
   },
   it: {
     nav: {
@@ -2769,6 +2817,22 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       scannerLimitCta: 'Registrati e continua',
       scannerBatchOverflow: (remaining) =>
         `Ti ${remaining === 1 ? 'resta solo 1 capo gratuito' : `restano solo ${remaining} capi gratuiti`} in modalità ospite. Rimuovi gli extra o registrati.`,
+    },
+    pwa: {
+      installBtnShort: 'Installa',
+      installCardTitle: 'Installa app su Android / Smartphone',
+      installCardDesc: 'Aggiungi WearWhere alla schermata Home a schermo intero senza barra del browser e con cache offline.',
+      installCardAction: 'Installa app',
+      guideAction: 'Come installare',
+      installedBadge: 'App installata',
+      guideTitle: 'Installa WearWhere sul telefono',
+      androidStep1: '1. Su Chrome per Android, tocca il menu ⋮ in alto a destra.',
+      androidStep2: '2. Tocca "Installa app" o "Aggiungi a schermata Home".',
+      iosStep1: '1. Su Safari per iPhone/iPad, tocca il pulsante Condividi.',
+      iosStep2: '2. Scorri e tocca "Aggiungi alla schermata Home".',
+      standaloneNote: 'Si apre a schermo intero mantenendo attivi server, AI e cache offline.',
+      closeGuide: 'Chiudi',
+      offlineBanner: 'Modalità offline — Dati in cache locale attivi.',
     },
   },
 };
